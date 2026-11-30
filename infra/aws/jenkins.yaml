@@ -1,0 +1,170 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Jenkins de la carta digital PNK en una EC2 (stack carta-jenkins). Mismo contenedor y misma configuracion (Configuration as Code)
+  que el Jenkins local: cuentas matias y savka, job multibranch sobre GitHub. Sin claves de AWS guardadas: despliega con el rol del
+  laboratorio (LabInstanceProfile). El acceso es por HTTPS (nginx con certificado autofirmado) y el puerto 443 esta CERRADO por defecto:
+  se abre a una IP concreta con infra/aws/jenkins-acceso.sh.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  SubredId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Subred publica (zona con t3.large disponible, por ejemplo us-east-1a).
+  RepoUrl:
+    Type: String
+    Default: https://github.com/matiasNon/pnkSecurity.git
+  Rama:
+    Type: String
+    Default: carta-digital-node
+    Description: Rama de la que se toman el Dockerfile, los plugins y casc.yaml de Jenkins (los builds usan las ramas qa y produccion).
+  TipoInstancia:
+    Type: String
+    Default: t3.large
+    Description: 8 GB de RAM; con menos, Jenkins + el ambiente QA + ZAP se quedan sin memoria.
+  VolumenGB:
+    Type: Number
+    Default: 50
+  NombreStackApp:
+    Type: String
+    Default: carta-digital
+    Description: Stack de la aplicacion que Jenkins despliega (archivo aws_stack del volumen de Jenkins).
+  PerfilInstancia:
+    Type: String
+    Default: LabInstanceProfile
+    Description: Perfil IAM de la EC2 (en AWS Academy existe LabInstanceProfile; no se pueden crear roles).
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+
+Resources:
+  # Claves de las dos cuentas: las genera AWS; nunca pasan por el repositorio ni por el user-data.
+  SecretoMatias:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Clave de la cuenta matias de Jenkins (carta-jenkins)
+      GenerateSecretString:
+        SecretStringTemplate: '{"usuario":"matias"}'
+        GenerateStringKey: password
+        PasswordLength: 20
+        ExcludePunctuation: true
+  SecretoSavka:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Clave de la cuenta savka de Jenkins (carta-jenkins)
+      GenerateSecretString:
+        SecretStringTemplate: '{"usuario":"savka"}'
+        GenerateStringKey: password
+        PasswordLength: 20
+        ExcludePunctuation: true
+
+  # Sin reglas de entrada: el 443 se abre despues, a una IP concreta (jenkins-acceso.sh). SSH no se abre nunca.
+  SgJenkins:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Jenkins carta digital PNK (sin entrada por defecto)
+      VpcId: !Ref VpcId
+      Tags: [{ Key: Name, Value: carta-jenkins }]
+
+  IpFija:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags: [{ Key: Name, Value: carta-jenkins }]
+
+  Instancia:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref TipoInstancia
+      SubnetId: !Ref SubredId
+      SecurityGroupIds: [!Ref SgJenkins]
+      IamInstanceProfile: !Ref PerfilInstancia
+      # IMDSv2 obligatorio y salto 2: los contenedores (aws-cli del despliegue) tambien obtienen las credenciales del rol.
+      MetadataOptions: { HttpTokens: required, HttpPutResponseHopLimit: 2, HttpEndpoint: enabled }
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: { VolumeSize: !Ref VolumenGB, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      Tags: [{ Key: Name, Value: carta-jenkins }]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          # Arranque del Jenkins en AWS (generado por CloudFormation). Registro: /var/log/jenkins-arranque.log
+          set -euo pipefail
+          exec > >(tee /var/log/jenkins-arranque.log) 2>&1
+          export DEBIAN_FRONTEND=noninteractive
+          DIR=/opt/pnk
+
+          # 1) Docker
+          apt-get update -y
+          apt-get install -y ca-certificates curl git openssl jq
+          install -m 0755 -d /etc/apt/keyrings
+          curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+          . /etc/os-release
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $VERSION_CODENAME stable" > /etc/apt/sources.list.d/docker.list
+          apt-get update -y
+          apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+          # 2) Codigo (solo se usan jenkins/, docker-compose.jenkins.yml; los builds clonan qa y produccion desde GitHub)
+          git clone --depth 1 --branch "${Rama}" "${RepoUrl}" "$DIR"
+          cd "$DIR"
+
+          # 3) Claves de las cuentas: se leen de Secrets Manager con el rol de la instancia (no estan en este script)
+          leer() {
+            docker run --rm -e AWS_DEFAULT_REGION=${AWS::Region} amazon/aws-cli:2.31.0 secretsmanager get-secret-value \
+              --secret-id "$1" --query SecretString --output text | jq -r .password
+          }
+          PASS_MATIAS="$(leer ${SecretoMatias})"
+          PASS_SAVKA="$(leer ${SecretoSavka})"
+
+          # 4) Jenkins (el mismo compose que en el equipo local)
+          export JENKINS_ADMIN_PASSWORD="$PASS_MATIAS" JENKINS_SAVKA_PASSWORD="$PASS_SAVKA" JENKINS_PORT=8080
+          export JENKINS_URL="https://${IpFija}/" REPO_URL="${RepoUrl}"
+          docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build
+          for i in $(seq 1 120); do curl -fs -o /dev/null http://127.0.0.1:8080/login && break; sleep 5; done
+
+          # 5) Despliegue con el ROL de la instancia: el archivo aws_credentials solo tiene [default] (sin claves) y el AWS CLI
+          #    cae a las credenciales de la instancia. aws_stack = la aplicacion que se despliega.
+          docker exec pnk-jenkins sh -c 'mkdir -p /var/jenkins_home/pnk-secretos && cd /var/jenkins_home/pnk-secretos && printf "[default]\n" > aws_credentials && printf "${NombreStackApp}" > aws_stack && chown -R jenkins:jenkins . && chmod 700 . && chmod 600 aws_credentials aws_stack'
+
+          # 6) HTTPS: nginx con certificado autofirmado delante de Jenkins (el login no viaja en claro). Puerto 8080 no se abre nunca.
+          mkdir -p /opt/tls
+          openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout /opt/tls/k.pem -out /opt/tls/c.pem -subj "/CN=jenkins-pnk" 2>/dev/null
+          cat > /opt/tls/jenkins.conf <<'EOF'
+          server {
+            listen 443 ssl;
+            ssl_certificate /etc/nginx/tls/c.pem;
+            ssl_certificate_key /etc/nginx/tls/k.pem;
+            ssl_protocols TLSv1.2 TLSv1.3;
+            location / {
+              proxy_pass http://host.docker.internal:8080;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto https;
+              proxy_set_header X-Forwarded-Port 443;
+              proxy_http_version 1.1;
+              proxy_set_header Upgrade $http_upgrade;
+              proxy_set_header Connection "upgrade";
+              proxy_read_timeout 90s;
+              proxy_request_buffering off;
+            }
+          }
+          EOF
+          docker run -d --name jenkins-tls --restart unless-stopped --add-host=host.docker.internal:host-gateway \
+            -p 443:443 -v /opt/tls:/etc/nginx/tls:ro -v /opt/tls/jenkins.conf:/etc/nginx/conf.d/default.conf:ro nginx:stable-alpine
+          echo "Jenkins listo (commit del codigo: $(git rev-parse --short HEAD))"
+
+  AsociacionIp:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      InstanceId: !Ref Instancia
+      AllocationId: !GetAtt IpFija.AllocationId
+
+Outputs:
+  IpPublica: { Value: !Ref IpFija }
+  UrlJenkins: { Value: !Sub 'https://${IpFija}/' }
+  SgJenkins: { Value: !Ref SgJenkins }
+  IdInstancia: { Value: !Ref Instancia }
+  SecretoMatiasArn: { Value: !Ref SecretoMatias }
+  SecretoSavkaArn: { Value: !Ref SecretoSavka }

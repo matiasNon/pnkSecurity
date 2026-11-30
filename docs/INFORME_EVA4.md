@@ -132,3 +132,10 @@ desde el Security Group del backend (sin rangos de IP).
 
 Los builds #16 y #17 fallaron antes de llegar a los filtros de seguridad por errores propios (definición del `Jenkinsfile` y un archivo de pruebas sin subir) y no cuentan como el bloqueo.
 El bloqueo destapó además CVE críticos de nginx en la imagen del frontend (no relacionados con lodash), que se corrigieron en el mismo commit de corrección.
+
+## 11. Jenkins en AWS (opcional, para verlo en vivo)
+
+Además del Jenkins local (con el historial de los builds #18 y #19) existe un **Jenkins en AWS** con la misma configuración y las mismas cuentas (`matias` y `savka`), que se crea con
+`infra/aws/jenkins-crear.sh` (stack `carta-jenkins`, una EC2 `t3.large`). Decisiones de seguridad: **no guarda ninguna clave de AWS** (despliega con el rol del laboratorio; comprobado el 30/11:
+`aws sts get-caller-identity` devuelve `assumed-role/LabRole/...` con un `aws_credentials` vacío), las claves de las cuentas las genera Secrets Manager, el acceso es solo por **HTTPS** (nginx,
+certificado autofirmado) y el puerto 443 está **cerrado por defecto**: se abre únicamente a una IP concreta con `infra/aws/jenkins-acceso.sh` y se vuelve a cerrar. Detalle y límites en `docs/JENKINS_AWS.md`.

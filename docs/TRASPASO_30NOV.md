@@ -40,6 +40,14 @@ con 4 destinos `healthy`.
 **Qué pasa al apagar el laboratorio (el resto, a verificar mañana):** las credenciales temporales caducan y, según el comportamiento de AWS Academy, las instancias EC2 pueden quedar detenidas
 y la RDS puede detenerse. El Auto Scaling repone las instancias; el balanceador y el DNS no cambian. Ver el procedimiento de retomada en la sección 6.
 
+## 3b. Jenkins en AWS (creado el 30/11, además del local)
+
+- Stack `carta-jenkins`: EC2 `t3.large`, IP fija `35.172.245.51`, `https://35.172.245.51/` (certificado autofirmado). Cuentas **`matias` y `savka`** (claves en Secrets Manager: `bash infra/aws/jenkins-acceso.sh clave matias`).
+- Despliega con el **rol del laboratorio** (sin claves guardadas; probado). Documentación: `docs/JENKINS_AWS.md`; scripts `infra/aws/jenkins-crear.sh`, `jenkins-acceso.sh`, `jenkins-destruir.sh`.
+- **El puerto 443 está abierto SOLO a la IP del PC de Matías (/32)**. Cerrar con `bash infra/aws/jenkins-acceso.sh cerrar`; para mostrárselo al profesor: `abrir <su-IP>/32`.
+- Al crearse, indexó el repositorio y **empezó a construir `qa` y `produccion` por su cuenta** (sin historial heredado). El build de `produccion` quedará esperando aprobación y se aborta a los 20 min si nadie aprueba; con el `Jenkinsfile` actual de `produccion` (`admin,savka`) solo `savka` puede aprobar. Usar **un solo Jenkins a la vez** para desplegar.
+- Costo: unos centavos por hora. Borrar con `bash infra/aws/jenkins-destruir.sh` al terminar la evaluación.
+
 ## 4. Las ejecuciones de Jenkins (rama `produccion`)
 
 | Build | Commit | Resultado | Motivo |

@@ -57,6 +57,8 @@ script versionado que invoca Jenkins (verifica servicio y versión, códigos de 
 retirar un destino del balanceador.
 
 ## Pipeline Jenkins
+Dos Jenkins con la misma configuración y las mismas cuentas (`matias` y `savka`): el **local** (principal) y uno **en AWS** que se levanta bajo demanda para mostrarlo en vivo
+(`infra/aws/jenkins-crear.sh`, acceso por HTTPS cerrado por defecto; ver [docs/JENKINS_AWS.md](docs/JENKINS_AWS.md)).
 Ramas: `carta-digital-node` (desarrollo), `qa` y `produccion`; solo `produccion` despliega.
 Lint + SAST → Vitest y compilación de la interfaz → Jest/Supertest + Playwright → filtro de seguridad (Gitleaks, npm audit + OSV,
 librerías deprecadas, OWASP Dependency-Check, Trivy, OWASP ZAP) → **aprobación de un integrante** (`matias` o `savka`) → despliegue.
