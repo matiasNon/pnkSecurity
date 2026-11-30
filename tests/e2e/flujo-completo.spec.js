@@ -89,6 +89,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
     await page.goto('/restaurantes/africa-restobar/carrito');
     // Solo filas de productos (con boton eliminar); el carrito vacio muestra una fila de aviso.
     const filas = page.locator('tbody tr:has(a.elim)');
+    await expect(filas.first()).toBeVisible(); // la interfaz React pinta las filas cuando llegan los datos
     const antes = await filas.count();
     await page.locator('a.elim').first().click();
     await expect(filas).toHaveCount(antes - 1);

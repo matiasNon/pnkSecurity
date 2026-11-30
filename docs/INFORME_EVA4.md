@@ -65,6 +65,14 @@ servicio sano y versión correcta (0), versión distinta de la esperada (4), cam
 - Los ids siguen existiendo internamente y en las rutas autenticadas del panel, donde cada consulta además se restringe al restaurante de la cuenta (pruebas: dos cuentas del mismo rol no ven datos ajenos).
 - nginx solo enruta slugs válidos; las URLs antiguas con id dan 404.
 
+## 5.1 Arquitectura React + Node.js
+
+- **Interfaz React** (`frontend/src`): React 19, react-router 7, compilada con Vite 8; dependencias con **versión exacta** en `frontend/package.json` y `package-lock.json`. nginx sirve solo los archivos compilados (CSP estricta: sin scripts ni estilos en línea).
+- **API Node.js** (`src/`): Express; valida (zod) y autoriza (sesión, rol y restaurante de la cuenta) **en el servidor**; la interfaz solo muestra.
+- **Recorrido de una operación** (comentar en una carta): `Carta.jsx` (`Comentarios`) → `POST /api/restaurantes/:slug/comentarios` con cookie de sesión y token CSRF → `src/controllers/comentario.js` (sesión, CSRF, largo 1–1000, límite por usuario) → consulta parametrizada en `src/models` → tabla `comentarios` en **RDS PostgreSQL** (datos de la operación).
+- **Seguridad en React:** todo dato de la API se pinta como texto (React escapa); `dangerouslySetInnerHTML` está prohibido por ESLint (`react/no-danger`) y por una prueba Jest; el paquete compilado se revisa en la pipeline para que no contenga claves.
+- **Pruebas del frontend:** Vitest + Testing Library (`frontend/src/**/*.test.*`) en la etapa «QA: interfaz React» de Jenkins, más los 13 e2e de Playwright sobre la interfaz compilada.
+
 ## 6. Disponibilidad y respaldo
 
 - **Aplicación:** 2 instancias de frontend y 2 de backend en dos zonas; el balanceador solo envía tráfico a destinos sanos. Si una instancia falla o se retira del grupo, el servicio sigue y el Auto Scaling la repone.
@@ -97,4 +105,4 @@ y la segunda corrida pasó completa (13/13). Es justo el tipo de regresión que 
 - Crear la cuenta `savka` en Jenkins para que ambos integrantes puedan aprobar.
 - Rotar las credenciales que quedaron expuestas durante el desarrollo (contraseña de Jenkins, claves de los administradores).
 - Jenkins corre como root con `docker.sock` montado (aceptable en laboratorio; en un entorno real, agentes aislados).
-- El frontend es HTML + JavaScript propio servido por nginx (no un framework): decisión del equipo, documentada.
+- El diagrama de arquitectura en PDF y el informe exportado a PDF siguen pendientes (ver `docs/PENDIENTE_EVA4.md`).

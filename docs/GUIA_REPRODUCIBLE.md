@@ -7,7 +7,7 @@ Todos los pasos usan comandos del repositorio. No hay nada oculto: las claves se
 
 | Pieza | Tecnología | Dónde vive |
 |---|---|---|
-| Frontend | HTML + JavaScript propio servido por nginx (contenedor aparte) | `frontend/`, 2 instancias en un Auto Scaling Group |
+| Frontend | **React 19** (Vite, react-router) compilado a archivos estáticos y servido por nginx (contenedor aparte) | `frontend/` (`src/`), 2 instancias en un Auto Scaling Group |
 | Backend (API) | Node.js 24 + Express (contenedor aparte) | `src/`, 2 instancias en otro Auto Scaling Group |
 | Base de datos | PostgreSQL 17 en **Amazon RDS** (privada, fuera de las instancias) | stack `carta-digital-datos` |
 | Fotos | EFS compartido | stack `carta-digital-datos` |

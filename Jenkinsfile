@@ -29,6 +29,8 @@ pipeline {
         sh 'rm -rf reports && mkdir -p reports/seguridad reports/qa'
         sh 'node -v && npm -v && docker version --format "Docker {{.Server.Version}}"'
         sh 'npm ci --no-audit --no-fund'
+        // Interfaz React: dependencias con versiones fijas (frontend/package-lock.json).
+        sh 'cd frontend && npm ci --no-audit --no-fund'
       }
     }
 
@@ -36,7 +38,7 @@ pipeline {
     stage('Desarrollo: lint + SAST') {
       steps {
         // eslint con eslint-plugin-security (CWE de inyeccion, regex inseguras, eval...). Los errores bloquean la pipeline.
-        sh 'npx eslint src scripts tests frontend/public/js/app -f json -o reports/seguridad/eslint-sast.json || true'
+        sh 'npx eslint src scripts tests frontend/src frontend/vite.config.js -f json -o reports/seguridad/eslint-sast.json || true'
         sh 'npm run lint'
       }
     }
@@ -70,6 +72,21 @@ pipeline {
         '''
       }
       post { always { junit allowEmptyResults: true, testResults: 'reports/qa/junit.xml' } }
+    }
+    stage('QA: interfaz React (Vitest + compilacion)') {
+      steps {
+        // Pruebas de componentes y compilacion de la interfaz con las versiones fijas del lockfile.
+        sh '''
+          cd frontend
+          npm test
+          npm run build
+          # El paquete compilado no debe contener claves ni secretos (las claves privilegiadas quedan fuera del paquete React).
+          if grep -rEq "AKIA[0-9A-Z]{16}|aws_secret_access_key|BEGIN (RSA |EC )?PRIVATE KEY|SESSION_SECRET|DB_PASSWORD" dist; then
+            echo "El paquete React contiene un posible secreto"; exit 1
+          fi
+          echo "Paquete React sin secretos"
+        '''
+      }
     }
     stage('QA: extremo a extremo (Playwright)') {
       steps {
@@ -111,10 +128,13 @@ pipeline {
                 npm audit --omit=dev --audit-level=high --json > reports/seguridad/npm-audit.json
                 npm audit --omit=dev --audit-level=high
                 rc1=$?
+                # Interfaz React (paquete React/Vite): mismo umbral.
+                (cd frontend && npm audit --omit=dev --audit-level=high --json > ../reports/seguridad/npm-audit-frontend.json; npm audit --omit=dev --audit-level=high)
+                rc1=$((rc1 + $?))
                 docker run --rm --volumes-from $JENKINS_CONTAINER -w "$WORKSPACE" ghcr.io/google/osv-scanner:latest \
-                  scan source --lockfile package-lock.json --format json --output reports/seguridad/osv-scanner.json
+                  scan source --lockfile package-lock.json --lockfile frontend/package-lock.json --format json --output reports/seguridad/osv-scanner.json
                 docker run --rm --volumes-from $JENKINS_CONTAINER -w "$WORKSPACE" ghcr.io/google/osv-scanner:latest \
-                  scan source --lockfile package-lock.json
+                  scan source --lockfile package-lock.json --lockfile frontend/package-lock.json
                 # Politica: bloquea CVSS >= 7 (alto/critico); las severidades medias/bajas se informan pero no bloquean.
                 ALTAS=$(jq '[.results[].packages[].groups[] | select((.max_severity | tonumber? // 0) >= 7)] | length' reports/seguridad/osv-scanner.json)
                 echo "OSV: vulnerabilidades con CVSS >= 7: $ALTAS"
@@ -141,7 +161,7 @@ pipeline {
               sh '''
                 set +x   # evita que la clave NVD se imprima en el log de la consola
                 mkdir -p reports/seguridad/dependency-check
-                DC="docker run --rm -u root --volumes-from $JENKINS_CONTAINER -w $WORKSPACE -v odc_data:/usr/share/dependency-check/data owasp/dependency-check:latest --scan package-lock.json --format ALL --out reports/seguridad/dependency-check --failOnCVSS 7 --project carta-digital-pnk"
+                DC="docker run --rm -u root --volumes-from $JENKINS_CONTAINER -w $WORKSPACE -v odc_data:/usr/share/dependency-check/data owasp/dependency-check:latest --scan package-lock.json --scan frontend/package-lock.json --format ALL --out reports/seguridad/dependency-check --failOnCVSS 7 --project carta-digital-pnk"
                 $DC --nvdApiKey "$(cat $SECRETOS/nvd_api_key)" > reports/seguridad/dependency-check/consola.log 2>&1
                 rc=$?
                 cat reports/seguridad/dependency-check/consola.log

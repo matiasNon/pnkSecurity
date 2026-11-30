@@ -41,7 +41,7 @@ EN LA CLASE
 ```
 
 ## Bloque A. Contexto (1 min)
-Decir: "Tomamos la carta digital en PHP, la migramos a Node.js con Express (API) y un frontend estatico en nginx, cada uno en su contenedor. Se despliega en AWS con alta disponibilidad (balanceador, Auto Scaling, RDS PostgreSQL), con HTTPS por Cloudflare, y una pipeline en Jenkins que solo despliega a produccion si pasa los filtros de seguridad."
+Decir: "Tomamos la carta digital en PHP, la migramos a Node.js con Express (API) y un frontend en React (compilado con Vite y servido por nginx), cada uno en su contenedor. Se despliega en AWS con alta disponibilidad (balanceador, Auto Scaling, RDS PostgreSQL), con HTTPS por Cloudflare, y una pipeline en Jenkins que solo despliega a produccion si pasa los filtros de seguridad."
 
 ## Bloque B. Codigo y Docker
 Mostrar: GitHub, rama `carta-digital-node`; archivos `Dockerfile`, `frontend/Dockerfile`, `docker-compose.dev|qa|prod|aws.yml`.

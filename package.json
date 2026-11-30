@@ -1,7 +1,7 @@
 {
   "name": "pnk-carta-digital",
   "version": "1.0.0",
-  "description": "Carta digital pnkSecurity: backend API REST (Node.js + Express + PostgreSQL) y frontend estatico (nginx) separados",
+  "description": "Carta digital pnkSecurity: backend API REST (Node.js + Express + PostgreSQL) y frontend React (Vite, servido por nginx) separados",
   "private": true,
   "license": "UNLICENSED",
   "engines": {

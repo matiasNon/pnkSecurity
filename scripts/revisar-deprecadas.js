@@ -6,13 +6,17 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 
 const run = promisify(execFile);
-const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+// Revisa el backend y la interfaz React (frontend/): ambos lockfiles fijan las versiones que se despliegan.
+const LOCKS = ['package-lock.json', 'frontend/package-lock.json'];
 
 const paquetes = new Map();
-for (const [ruta, info] of Object.entries(lock.packages || {})) {
-  if (!ruta || info.dev || info.devOptional || !info.version) continue; // solo lo que llega a produccion
-  const nombre = ruta.slice(ruta.lastIndexOf('node_modules/') + 'node_modules/'.length);
-  paquetes.set(`${nombre}@${info.version}`, nombre);
+for (const archivo of LOCKS) {
+  const lock = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+  for (const [ruta, info] of Object.entries(lock.packages || {})) {
+    if (!ruta || info.dev || info.devOptional || !info.version) continue; // solo lo que llega a produccion
+    const nombre = ruta.slice(ruta.lastIndexOf('node_modules/') + 'node_modules/'.length);
+    paquetes.set(`${nombre}@${info.version}`, nombre);
+  }
 }
 
 async function revisar(especificador) {
