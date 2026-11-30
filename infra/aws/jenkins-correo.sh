@@ -14,11 +14,12 @@ export AWS_DEFAULT_REGION="${AWS_REGION:-us-east-1}" AWS_PAGER=""
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 J="${JENKINS_AWS_URL:-https://jenkins.academiafightclub.cl}"
 
-read -rp "Servidor SMTP [smtp.gmail.com]: " SMTP_HOST; SMTP_HOST="${SMTP_HOST:-smtp.gmail.com}"
-read -rp "Puerto (465 = SSL) [465]: " SMTP_PORT; SMTP_PORT="${SMTP_PORT:-465}"
-read -rp "Usuario/correo que ENVIA: " SMTP_USER
-read -rsp "Clave de aplicacion de ese correo (no se muestra): " SMTP_PASS; echo
-read -rp "Correo que RECIBE los avisos: " DESTINO
+# Los datos que no son secretos pueden venir en variables (SMTP_HOST, SMTP_PORT, SMTP_USER, DESTINO); la clave siempre se pide por teclado.
+SMTP_HOST="${SMTP_HOST:-}"; [ -n "$SMTP_HOST" ] || { read -rp "Servidor SMTP [smtp.gmail.com]: " SMTP_HOST; SMTP_HOST="${SMTP_HOST:-smtp.gmail.com}"; }
+SMTP_PORT="${SMTP_PORT:-}"; [ -n "$SMTP_PORT" ] || { read -rp "Puerto (465 = SSL) [465]: " SMTP_PORT; SMTP_PORT="${SMTP_PORT:-465}"; }
+SMTP_USER="${SMTP_USER:-}"; [ -n "$SMTP_USER" ] || read -rp "Usuario/correo que ENVIA: " SMTP_USER
+read -rsp "Clave de aplicacion de $SMTP_USER (no se muestra): " SMTP_PASS; echo
+DESTINO="${DESTINO:-}"; [ -n "$DESTINO" ] || read -rp "Correo que RECIBE los avisos: " DESTINO
 [[ "$DESTINO" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || { echo "Correo de destino no valido"; exit 1; }
 [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASS" ] || { echo "Falta usuario o clave"; exit 1; }
 
