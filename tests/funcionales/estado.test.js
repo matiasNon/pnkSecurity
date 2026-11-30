@@ -25,7 +25,8 @@ describe('Consola del backend', () => {
     // Sin version del runtime (fingerprinting, ASVS v5 V13): hallazgo del pentest del 11-11-2026.
     expect(res.body.node).toBeUndefined();
     expect(JSON.stringify(res.body)).not.toMatch(/v\d+\.\d+\.\d+/);
-    const crudo = JSON.stringify(res.body);
+    // 'nodo' es el nombre aleatorio del contenedor (hexadecimal): puede contener por azar 'db' y dar un falso positivo.
+    const crudo = JSON.stringify({ ...res.body, nodo: undefined });
     for (const secreto of [env.cfg.DB_HOST, env.cfg.DB_USER, env.cfg.DB_PASSWORD, env.cfg.SESSION_SECRET]) {
       expect(crudo).not.toContain(secreto);
     }
