@@ -15,14 +15,19 @@ COPY public ./public
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.30-alpine AS aws
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY nginx/cabeceras.inc /etc/nginx/cabeceras.inc
-COPY --from=compilar /web/dist /usr/share/nginx/html
 USER root
 # Parches del sistema al construir (Trivy en el pipeline bloquea CVE HIGH/CRITICAL con arreglo disponible): la imagen
 # queda al dia aunque la base en cache sea antigua. Procedimiento de parcheo: reconstruir y redesplegar (actualizar.sh).
-RUN apk upgrade --no-cache \
- && mkdir -p /etc/nginx/extra && chmod -R a+rX,go-w /usr/share/nginx/html /etc/nginx
+# Los modulos nginx-module-* (no usados) quedan fijados a la version vieja de nginx y bloquean su actualizacion: se quitan
+# y luego se sube nginx a la version corregida que publica Alpine. Debe ir ANTES de copiar la interfaz: actualizar el paquete
+# nginx reemplaza /usr/share/nginx/html/index.html.
+RUN apk del nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+ && apk upgrade --no-cache \
+ && apk add --no-cache --upgrade nginx
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/cabeceras.inc /etc/nginx/cabeceras.inc
+COPY --from=compilar /web/dist /usr/share/nginx/html
+RUN mkdir -p /etc/nginx/extra && chmod -R a+rX,go-w /usr/share/nginx/html /etc/nginx
 USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
