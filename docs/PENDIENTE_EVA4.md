@@ -50,7 +50,7 @@ Hallazgo adicional que apareció en el #18: la imagen del frontend traía nginx 
 - **Rotar credenciales expuestas** (todas aparecieron en el chat o en logs): clave de Jenkins `admin`, claves de los administradores de la app (en la salida de `desplegar.sh` y en Secrets Manager), credenciales AWS del laboratorio (caducan solas) y `/tmp/opcion6.txt`.
 - **Costos:** Multi-AZ y las instancias consumen crédito mientras estén encendidas. Al terminar la evaluación: `bash infra/aws/destruir.sh` (borra la aplicación, no la base) y, si ya no se necesita, el stack `carta-digital-datos` a mano. Borrar después el CNAME `carta` (`docs/REVERTIR_CAMBIOS_16NOV.md`).
 - **Sesión del laboratorio:** las credenciales de esta cuenta caducan (~4 h desde que se copiaron). Para un redespliegue o una nueva corrida hay que copiar otras y volver a guardarlas en `~/.aws/credentials` y en Jenkins (`scripts/jenkins-aws.sh`).
-- **Cuenta `savka` de Jenkins:** entregar su clave por un canal privado.
+- **Cuentas de Jenkins `matias` y `savka`** (la antigua `admin` se eliminó): entregar a Savka su clave por un canal privado.
 - **Limpieza de ramas** (confirmar antes de borrar en GitHub): locales `entrega-completa-local`, `respaldo-pre-consolidacion` y `respaldo-mejoras-anterior` tienen commits que no están en otra rama; `origin/front-back-separados` no tiene commits propios pero la mencionan el manual de Savka y `desplegar.sh`. `qa` y `produccion` se conservan. `qa` sigue en un commit viejo (`bdbb121`) y puede ponerse al día cuando se decida.
 - La carta «Carta de prueba (persistencia)» estaba en la base del stack de Savka; la base nueva está vacía, así que ya no aplica.
 - Archivos sueltos en el repo principal (fotos, .docx, `runbook.sh`) son de Matías.

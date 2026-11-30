@@ -76,7 +76,7 @@ Evidencia (en el repo): `docs/evidencias/jenkins/produccion-18-bloqueo.md`, `pro
    - Salud de destinos: `aws elbv2 describe-target-health --target-group-arn <arn>` (los ARN salen de `carta-digital-tg-front` y `carta-digital-tg-back`).
    - `curl -s https://carta.academiafightclub.cl/api/health` → debe decir `version: be94cf9`.
 4. **Si algo no volvió:** `RAMA=produccion bash infra/aws/desplegar.sh` (recrea/actualiza el stack de la aplicación y reutiliza la base de datos). Tarda ~14 min desde cero.
-5. **Jenkins** (`docker ps` → `pnk-jenkins`; si no, `bash scripts/jenkins-aws.sh`): `http://localhost:8081`, usuario `admin`, clave en `C:\Users\matia\.pnk_jenkins_pass`; cuenta `savka`, clave en `C:\Users\matia\.pnk_jenkins_savka`.
+5. **Jenkins** (`docker ps` → `pnk-jenkins`; si no, `bash scripts/jenkins-aws.sh`): `http://localhost:8081`, cuentas **`matias`** (clave en `C:\Users\matia\.pnk_jenkins_pass`) y **`savka`** (clave en `C:\Users\matia\.pnk_jenkins_savka`). La cuenta `admin` se eliminó el 30/11 (se renombró a `matias` y su clave se rotó); el build #19 se aprobó cuando aún se llamaba `admin`.
    Las credenciales de AWS de Jenkins viven en el volumen (`/var/jenkins_home/pnk-secretos/aws_credentials`): hay que renovarlas con las nuevas antes de cualquier despliegue (`scripts/jenkins-aws.sh` lo hace desde el portapapeles).
 6. Las claves de los administradores de la app están en **Secrets Manager** (también salieron en la salida de `desplegar.sh`); no se repiten en este documento.
 
@@ -94,9 +94,9 @@ Evidencia (en el repo): `docs/evidencias/jenkins/produccion-18-bloqueo.md`, `pro
 - [ ] Revisar con Savka el contenido y la entrega (fechas: lunes 30/11 o lunes 7/12; examen 14/12; el profesor está en defensas de tesis del 13 al 18/12).
 
 **Seguridad y limpieza (necesitan tu OK; Claude no borra nada remoto sin confirmación)**
-- [ ] **Rotar:** clave de Jenkins `admin`, claves de los administradores de la app (Secrets Manager), credenciales AWS pegadas en el chat (caducan solas) y `/tmp/opcion6.txt`.
+- [ ] **Rotar:** ~~clave de Jenkins `admin`~~ (hecho el 30/11: ahora es la cuenta `matias` con clave nueva), claves de los administradores de la app (Secrets Manager), credenciales AWS pegadas en el chat (caducan solas) y `/tmp/opcion6.txt`.
 - [ ] Entregar a Savka su clave de Jenkins por un canal privado.
-- [ ] **Limpieza de ramas:** locales `entrega-completa-local`, `respaldo-pre-consolidacion` y `respaldo-mejoras-anterior` tienen commits únicos; `origin/front-back-separados` no tiene commits propios pero el manual de Savka y `desplegar.sh` la mencionan. `qa` y `produccion` se conservan.
+- [x] **Limpieza de ramas (hecha el 30/11):** las ramas locales `entrega-completa-local`, `respaldo-pre-consolidacion` y `respaldo-mejoras-anterior` se archivaron como etiquetas locales `archivo/<nombre>` (los commits siguen alcanzables) y se borraron; `qa` y `produccion` locales se pusieron al día con GitHub. **Se dejó** `origin/front-back-separados` (sin commits propios; el manual de Savka y `desplegar.sh` la mencionan): borrarla cuando Savka confirme. `qa` en GitHub sigue en `bdbb121`. Las etiquetas `archivo/*` no se subieron a GitHub.
 - [ ] **Al terminar la evaluación:** `bash infra/aws/destruir.sh` (borra la aplicación, no la base) y, si ya no se necesita, el stack `carta-digital-datos` a mano (hay instantánea final); quitar el CNAME `carta` de `academiafightclub.cl` (`docs/REVERTIR_CAMBIOS_16NOV.md`). Multi-AZ duplica el costo de la base mientras exista.
 - [ ] Archivos sueltos del repo principal (fotos, .docx, `runbook.sh`) son tuyos para borrar o ignorar.
 
