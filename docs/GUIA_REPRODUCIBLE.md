@@ -70,7 +70,7 @@ Detalle y capturas: `docs/CLOUDFLARE.md`.
 ## 6. Levantar Jenkins y desplegar por pipeline
 
 ```bash
-docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build    # http://localhost:8081, usuario admin
+docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build    # http://localhost:8081, usuarios matias y savka
 bash scripts/jenkins-aws.sh        # guarda las credenciales de AWS (portapapeles), comprueba el stack y lanza la rama produccion
 ```
 

@@ -31,7 +31,7 @@ Detalle de cada pieza y de los comandos: `docs/GUIA_REPRODUCIBLE.md`. Detalle de
 | Filtros OWASP y MITRE | Dependency-Check (NVD/CVE/CWE), OSV, npm audit, Trivy, ZAP, Gitleaks, deprecadas | `docs/JENKINS.md`, `security/` |
 | Si una etapa falla, no se despliega | Cada filtro termina el build en rojo; «Aprobación» y «Despliegue» quedan *skipped* | build `qa` #8 y #10, `produccion` rechazos (lodash) |
 | Despliegue automático a producción | Tras la aprobación, `despliegue.sh produccion produccion` | `infra/aws/despliegue.sh` |
-| **Aprobación manual de un integrante** | Etapa `input` con `submitter admin,savka`; registra quién aprobó; caduca a los 20 min | `Jenkinsfile`, `reports/aprobacion.txt` |
+| **Aprobación manual de un integrante** | Etapa `input` con `submitter matias,savka`; registra quién aprobó; caduca a los 20 min | `Jenkinsfile`, `reports/aprobacion.txt` |
 | **Script con ambiente + versión, que comprueba el servicio** | `despliegue.sh <ambiente> <version>` con códigos de salida 0–4 y verificación de `/api/health` | sección 4 |
 | **Versión desplegada visible** | `GET /api/health` → `ambiente` y `version` (commit) | `src/app.js`, `docker-compose.aws.yml` |
 | **URL sin ID numérico** | `/restaurantes/africa-restobar`; el número da 404; slug validado con regex | sección 5 |
@@ -128,7 +128,7 @@ desde el Security Group del backend (sin rangos de IP).
 | Ejecución | Commit | Resultado | Evidencia |
 |---|---|---|---|
 | #18 — bloqueo | `1f99a29` (con `lodash` 4.17.15) | FAILURE: npm audit + OSV (3 con CVSS ≥ 7), OWASP Dependency-Check y Trivy; «Aprobación» y «Despliegue» no se ejecutaron | `docs/evidencias/jenkins/produccion-18-bloqueo.md` y `produccion-18-consola.txt` |
-| #19 — corrección | `be94cf9` (sin lodash; nginx 1.30.8) | SUCCESS: todos los filtros, aprobación de `admin`, despliegue escalonado sin corte; `/api/health` → `version: be94cf9` | `docs/evidencias/jenkins/produccion-19-correccion.md` y `produccion-19-consola.txt` |
+| #19 — corrección | `be94cf9` (sin lodash; nginx 1.30.8) | SUCCESS: todos los filtros, aprobación de la cuenta `admin` (después renombrada a `matias`), despliegue escalonado sin corte; `/api/health` → `version: be94cf9` | `docs/evidencias/jenkins/produccion-19-correccion.md` y `produccion-19-consola.txt` |
 
 Los builds #16 y #17 fallaron antes de llegar a los filtros de seguridad por errores propios (definición del `Jenkinsfile` y un archivo de pruebas sin subir) y no cuentan como el bloqueo.
 El bloqueo destapó además CVE críticos de nginx en la imagen del frontend (no relacionados con lodash), que se corrigieron en el mismo commit de corrección.

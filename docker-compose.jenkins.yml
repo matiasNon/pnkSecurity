@@ -1,5 +1,5 @@
 # Jenkins para la 4.a entrega. Levantar:  JENKINS_ADMIN_PASSWORD=... JENKINS_SAVKA_PASSWORD=... REPO_URL=... docker compose -f docker-compose.jenkins.yml up -d --build
-# Abrir http://localhost:8081 (usuario admin). Los secretos de produccion viven en el volumen de Jenkins (carpeta pnk-secretos), nunca en el repo.
+# Abrir http://localhost:8081 (usuarios matias y savka). Los secretos de produccion viven en el volumen de Jenkins (carpeta pnk-secretos), nunca en el repo.
 services:
   jenkins:
     build: ./jenkins

@@ -42,7 +42,7 @@ Flujo: se programa en `carta-digital-node` → se promueve a `qa` → se promuev
 docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build   # http://localhost:8081
 ```
 
-- Jenkins se configura solo (Configuration as Code, `jenkins/casc.yaml`): usuario `admin`, contraseña por variable, job `carta-digital` ya creado.
+- Jenkins se configura solo (Configuration as Code, `jenkins/casc.yaml`): usuarios `matias` y `savka`, contraseñas por variable, job `carta-digital` ya creado.
 - Los secretos de producción (`.env.prod`, `carta.crt`, `carta.key`) viven **fuera del repositorio**, en `/var/jenkins_home/pnk-secretos`.
 - Despliegue en AWS: guardar la IP de la EC2 en `/var/jenkins_home/pnk-secretos/ec2_host` y autorizar la llave pública `id_deploy.pub` de Jenkins en `~/.ssh/authorized_keys` de la EC2; sin `ec2_host` despliega en el Docker local.
 - Para activar OWASP Dependency-Check: guardar una NVD API key gratuita en `/var/jenkins_home/pnk-secretos/nvd_api_key`; sin ella la etapa se omite.
@@ -54,7 +54,7 @@ La etapa **«Aprobación del despliegue»** (`Jenkinsfile`) se detiene después 
 pulse *«Aprobar y desplegar»* en Jenkins (`/job/carta-digital/job/produccion/<n>/input/`). Solo corre en la rama `produccion` y solo si todo lo
 anterior pasó.
 
-- **Quién puede aprobar:** las cuentas de Jenkins de la variable `APROBADORES` del `Jenkinsfile` (`admin` y `savka`). Ambas cuentas se crean solas desde
+- **Quién puede aprobar:** las cuentas de Jenkins de la variable `APROBADORES` del `Jenkinsfile` (`matias` y `savka`). Ambas cuentas se crean solas desde
   `jenkins/casc.yaml` con las variables `JENKINS_ADMIN_PASSWORD` y `JENKINS_SAVKA_PASSWORD` (Jenkins no tiene registro abierto). `scripts/jenkins-aws.sh` y
   `scripts/menu-evaluacion.sh` leen la clave de `~/.pnk_jenkins_savka` (la generan si no existe); esa clave se entrega a Savka por un canal privado.
 - **Registro:** Jenkins guarda quién aprobó (`APROBO`); queda en la consola y en `reports/aprobacion.txt` (artefacto del build) con el commit y el número de build.

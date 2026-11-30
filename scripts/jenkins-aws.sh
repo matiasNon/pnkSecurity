@@ -22,8 +22,8 @@ fallo() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*"; exit 1; }
 # --- clave de Jenkins ---
 PASS="${JENKINS_PASSWORD:-}"
 [ -n "$PASS" ] || { [ -f "$HOME/.pnk_jenkins_pass" ] && PASS="$(tr -d '\r\n' < "$HOME/.pnk_jenkins_pass")"; }
-[ -n "$PASS" ] || { read -rsp "Clave del usuario admin de Jenkins: " PASS; echo; }
-U="admin:$PASS"
+[ -n "$PASS" ] || { read -rsp "Clave del usuario matias de Jenkins: " PASS; echo; }
+U="matias:$PASS"
 
 paso "1/6 Docker"
 if ! docker info >/dev/null 2>&1; then

@@ -28,7 +28,7 @@ abrir() { powershell.exe -NoProfile -Command "Start-Process '$1'" >/dev/null 2>&
 jenkins_clave() {
   PASS="${JENKINS_PASSWORD:-}"
   [ -n "$PASS" ] || { [ -f "$HOME/.pnk_jenkins_pass" ] && PASS="$(tr -d '\r\n' < "$HOME/.pnk_jenkins_pass")"; }
-  [ -n "$PASS" ] || { read -rsp "Clave del usuario admin de Jenkins: " PASS; echo; }
+  [ -n "$PASS" ] || { read -rsp "Clave del usuario matias de Jenkins: " PASS; echo; }
 }
 
 docker_listo() {
@@ -43,14 +43,14 @@ docker_listo() {
 
 jenkins_listo() {
   jenkins_clave
-  if ! cn -fu "admin:$PASS" "$J/api/json"; then
+  if ! cn -fu "matias:$PASS" "$J/api/json"; then
     echo "Levantando Jenkins..."
     JENKINS_SAVKA_PASSWORD="${JENKINS_SAVKA_PASSWORD:-$( [ -s ~/.pnk_jenkins_savka ] && cat ~/.pnk_jenkins_savka || { openssl rand -base64 18 | tr -d '=+/\r\n' | tee ~/.pnk_jenkins_savka; } )}" JENKINS_ADMIN_PASSWORD="$PASS" docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build >/dev/null 2>&1 \
       || { error "No se pudo levantar Jenkins (docker compose)."; return 1; }
-    for _ in $(seq 1 60); do cn -fu "admin:$PASS" "$J/api/json" && break; sleep 5; done
+    for _ in $(seq 1 60); do cn -fu "matias:$PASS" "$J/api/json" && break; sleep 5; done
   fi
-  cn -fu "admin:$PASS" "$J/api/json" || { error "Jenkins no responde en $J (revisa la clave)."; return 1; }
-  ok "Jenkins listo en $J  (usuario admin)"
+  cn -fu "matias:$PASS" "$J/api/json" || { error "Jenkins no responde en $J (revisa la clave)."; return 1; }
+  ok "Jenkins listo en $J  (usuario matias)"
 }
 
 # Ejecuta el cliente de AWS con las credenciales guardadas en el volumen de Jenkins.

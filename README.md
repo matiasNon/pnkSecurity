@@ -59,7 +59,7 @@ retirar un destino del balanceador.
 ## Pipeline Jenkins
 Ramas: `carta-digital-node` (desarrollo), `qa` y `produccion`; solo `produccion` despliega.
 Lint + SAST → Vitest y compilación de la interfaz → Jest/Supertest + Playwright → filtro de seguridad (Gitleaks, npm audit + OSV,
-librerías deprecadas, OWASP Dependency-Check, Trivy, OWASP ZAP) → **aprobación de un integrante** (`admin` o `savka`) → despliegue.
+librerías deprecadas, OWASP Dependency-Check, Trivy, OWASP ZAP) → **aprobación de un integrante** (`matias` o `savka`) → despliegue.
 Si una etapa falla, el despliegue se omite y producción conserva la versión anterior.
 
 ```bash
