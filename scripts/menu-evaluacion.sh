@@ -45,7 +45,8 @@ jenkins_listo() {
   jenkins_clave
   if ! cn -fu "admin:$PASS" "$J/api/json"; then
     echo "Levantando Jenkins..."
-    JENKINS_ADMIN_PASSWORD="$PASS" docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build >/dev/null 2>&1 \
+    JENKINS_SAVKA_PASSWORD="${JENKINS_SAVKA_PASSWORD:-$( [ -s ~/.pnk_jenkins_savka ] && cat ~/.pnk_jenkins_savka || { openssl rand -base64 18 | tr -d "=+/
+" | tee ~/.pnk_jenkins_savka; } )}" JENKINS_ADMIN_PASSWORD="$PASS" docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build >/dev/null 2>&1 \
       || { error "No se pudo levantar Jenkins (docker compose)."; return 1; }
     for _ in $(seq 1 60); do cn -fu "admin:$PASS" "$J/api/json" && break; sleep 5; done
   fi

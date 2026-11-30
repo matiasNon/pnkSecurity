@@ -1,4 +1,4 @@
-# Jenkins para la 4.a entrega. Levantar:  JENKINS_ADMIN_PASSWORD=... REPO_URL=... docker compose -f docker-compose.jenkins.yml up -d --build
+# Jenkins para la 4.a entrega. Levantar:  JENKINS_ADMIN_PASSWORD=... JENKINS_SAVKA_PASSWORD=... REPO_URL=... docker compose -f docker-compose.jenkins.yml up -d --build
 # Abrir http://localhost:8081 (usuario admin). Los secretos de produccion viven en el volumen de Jenkins (carpeta pnk-secretos), nunca en el repo.
 services:
   jenkins:
@@ -10,6 +10,7 @@ services:
       - "${JENKINS_PORT:-8081}:8080"
     environment:
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?defina JENKINS_ADMIN_PASSWORD}
+      JENKINS_SAVKA_PASSWORD: ${JENKINS_SAVKA_PASSWORD:?defina JENKINS_SAVKA_PASSWORD (segunda cuenta aprobadora)}
       REPO_URL: ${REPO_URL:-https://github.com/matiasNon/pnkSecurity.git}
       # Solo para probar con un repositorio local (file:///repo.git): con GitHub se deja vacio.
       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false ${JENKINS_EXTRA_OPTS:-}"

@@ -8,6 +8,9 @@ jenkins:
       users:
         - id: "admin"
           password: "${JENKINS_ADMIN_PASSWORD}"
+        # Segunda cuenta del equipo: la Jenkinsfile exige que UNA de las dos (admin o savka) apruebe el despliegue a produccion.
+        - id: "savka"
+          password: "${JENKINS_SAVKA_PASSWORD}"
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false

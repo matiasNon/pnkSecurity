@@ -54,8 +54,9 @@ La etapa **«Aprobación del despliegue»** (`Jenkinsfile`) se detiene después 
 pulse *«Aprobar y desplegar»* en Jenkins (`/job/carta-digital/job/produccion/<n>/input/`). Solo corre en la rama `produccion` y solo si todo lo
 anterior pasó.
 
-- **Quién puede aprobar:** las cuentas de Jenkins de la variable `APROBADORES` del `Jenkinsfile` (`admin` y `savka`). Crear la cuenta de la otra
-  persona en *Administrar Jenkins → Usuarios* (Jenkins no tiene registro abierto).
+- **Quién puede aprobar:** las cuentas de Jenkins de la variable `APROBADORES` del `Jenkinsfile` (`admin` y `savka`). Ambas cuentas se crean solas desde
+  `jenkins/casc.yaml` con las variables `JENKINS_ADMIN_PASSWORD` y `JENKINS_SAVKA_PASSWORD` (Jenkins no tiene registro abierto). `scripts/jenkins-aws.sh` y
+  `scripts/menu-evaluacion.sh` leen la clave de `~/.pnk_jenkins_savka` (la generan si no existe); esa clave se entrega a Savka por un canal privado.
 - **Registro:** Jenkins guarda quién aprobó (`APROBO`); queda en la consola y en `reports/aprobacion.txt` (artefacto del build) con el commit y el número de build.
 - **Si nadie aprueba en 20 minutos o se rechaza**, el build se aborta y **no se despliega nada**: producción sigue con la versión anterior.
 - Para ensayos, `APROBAR=1 bash scripts/jenkins-aws.sh` aprueba con la cuenta del script; sin esa variable el script solo avisa y espera.

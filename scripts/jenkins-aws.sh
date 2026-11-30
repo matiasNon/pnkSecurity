@@ -36,7 +36,8 @@ echo "Docker listo"
 
 paso "2/6 Jenkins"
 if ! cn -u "$U" "$J/api/json"; then
-  JENKINS_ADMIN_PASSWORD="$PASS" docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build >/dev/null 2>&1 \
+  JENKINS_SAVKA_PASSWORD="${JENKINS_SAVKA_PASSWORD:-$( [ -s ~/.pnk_jenkins_savka ] && cat ~/.pnk_jenkins_savka || { openssl rand -base64 18 | tr -d "=+/
+" | tee ~/.pnk_jenkins_savka; } )}" JENKINS_ADMIN_PASSWORD="$PASS" docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build >/dev/null 2>&1 \
     || fallo "No se pudo levantar Jenkins (docker compose)."
   for _ in $(seq 1 60); do cn -u "$U" "$J/api/json" && break; sleep 5; done
 fi
