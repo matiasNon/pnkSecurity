@@ -5,7 +5,9 @@ Uso (en el equipo del desarrollador, requiere Python con el paquete "markdown" y
     python scripts/generar-informe-pdf.py
 El PDF se produce imprimiendo un HTML con el navegador en modo headless; no se sube nada a ningun servicio.
 """
+import base64
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +28,7 @@ PARTES = [
     ("INFORME_EVA4.md", None),
     ("PRUEBAS_ASVS.md", "Registro de pruebas de seguridad"),
     ("GUIA_REPRODUCIBLE.md", "Guía de despliegue reproducible"),
+    ("EVIDENCIAS_CAPTURAS.md", "Evidencias: capturas de pantalla"),
 ]
 CSS = """
 @page { size: A4; margin: 16mm 14mm; }
@@ -41,12 +44,21 @@ pre { background: #f1f5f9; padding: 8px; font-size: 8.3pt; white-space: pre-wrap
 pre code { background: none; }
 .portada { text-align: center; padding-top: 30px; } .portada svg { width: 100%; height: auto; margin-top: 14px; }
 .pie { color: #64748b; font-size: 9pt; }
+img { max-width: 100%; border: 1px solid #cbd5e1; margin: 4px 0 2px; page-break-inside: avoid; }
 """
 
 
 def md(nombre):
     texto = (DOCS / nombre).read_text(encoding="utf-8")
-    return markdown.markdown(texto, extensions=["tables", "fenced_code"])
+    html = markdown.markdown(texto, extensions=["tables", "fenced_code"])
+    # Las imagenes se incrustan (data URI): el HTML se imprime desde una carpeta temporal.
+    def incrustar(m):
+        ruta = (DOCS / m.group(1)).resolve()
+        if not ruta.is_file():
+            return m.group(0)
+        tipo = "image/png" if ruta.suffix.lower() == ".png" else "image/jpeg"
+        return 'src="data:%s;base64,%s"' % (tipo, base64.b64encode(ruta.read_bytes()).decode())
+    return re.sub(r'src="(?!data:|https?:)([^"]+)"', incrustar, html)
 
 
 def main():

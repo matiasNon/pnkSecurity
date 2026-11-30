@@ -16,14 +16,7 @@ Documento corto para retomar sin releer la conversación. Historial: `docs/TRASP
 
 ## Pendiente
 
-1. **Capturas de pantalla** (lo único que no puedo hacer yo; mejora la evidencia, no es obligatorio): guardarlas en `docs/evidencias/capturas/` con estos nombres y avisar para
-   incluirlas en el PDF:
-   - `01-stage-view-18.png` y `02-stage-view-19.png`: Jenkins local (`http://localhost:8081/job/carta-digital/job/produccion/`, el job está desactivado pero se ve).
-   - `03-stage-view-aws-produccion-5.png`: `https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/`.
-   - `04-rds-multiaz.png`: consola AWS → RDS → base `carta-digital` → *Configuración* (Multi-AZ: Sí, Acceso público: No).
-   - `05-target-groups.png`: consola AWS → EC2 → *Grupos de destino* → backend → *Destinos* (2 healthy en 1a y 1b).
-   - `06-github-actions.png`: `https://github.com/matiasNon/pnkSecurity/actions` (ejecuciones en verde).
-   - `07-correo.png`: un correo de Jenkins (aprobación pendiente o resultado).
+1. ~~Capturas de pantalla~~ **hecho**: 9 capturas en `docs/evidencias/capturas/` (Stage View #18/#19 local, `produccion` #5 y `qa` en AWS, GitHub Actions, RDS Multi-AZ / sin acceso público / regla solo desde el backend, grupo de destino con 2 destinos sanos en 2 zonas), incluidas en el PDF (sección *Evidencias: capturas de pantalla*, `docs/EVIDENCIAS_CAPTURAS.md`). Falta solo, si se quiere, una captura de un correo de Jenkins.
 2. **Probar los correos HTML de `produccion`** (aviso de aprobación con botón y hora límite): se verán en el próximo push a `produccion`.
 3. **Pruebas opcionales**: rollback con `v1.0.0` (`docs/GUIA_REPRODUCIBLE.md` sec. 9) y `--force-failover` de RDS (documentar el tiempo).
 4. **Rotar claves** (dejado para después): la contraseña de aplicación de Gmail que se pegó en el chat (borrarla en Google, crear otra y volver a correr
