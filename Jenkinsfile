@@ -3,15 +3,77 @@
 //   Desarrollo (lint + SAST) -> QA (pruebas funcionales con IA + e2e) -> FILTRO DE SEGURIDAD (OWASP / MITRE)
 //   -> despliegue automatico a produccion SOLO si todo lo anterior pasa.
 // Si hay errores, vulnerabilidades altas o librerias deprecadas, el despliegue se rechaza y se notifican los problemas.
-// Aviso por correo. El destinatario NO esta en el repositorio (es publico): vive en $SECRETOS/notify_email y el servidor SMTP
-// se configura una sola vez con infra/aws/jenkins-correo.sh. Si falta alguno de los dos, el aviso se omite y el build NO falla.
-def notificar(String asunto, String cuerpo) {
+// Avisos por correo (HTML). El destinatario NO esta en el repositorio (es publico): vive en $SECRETOS/notify_email y el servidor
+// SMTP se configura una sola vez con infra/aws/jenkins-correo.sh. La direccion publica de Jenkins (para los enlaces) se lee de
+// $SECRETOS/public_url. Si falta la configuracion, el aviso se omite y el build NO falla.
+def esc(def s) { return (s == null ? '' : s.toString()).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }
+
+def urlBuild() {
+  def base = fileExists('/var/jenkins_home/pnk-secretos/public_url') ? readFile('/var/jenkins_home/pnk-secretos/public_url').trim() : ''
+  def u = env.BUILD_URL ?: ''
+  if (base && env.JENKINS_URL && u.startsWith(env.JENKINS_URL)) {
+    u = (base.endsWith('/') ? base : base + '/') + u.substring(env.JENKINS_URL.length())
+  }
+  return u
+}
+
+def duracion() {
   try {
-    def archivo = "/var/jenkins_home/pnk-secretos/notify_email"
+    long s = (System.currentTimeMillis() - currentBuild.startTimeInMillis) / 1000
+    return "${(long) (s / 60)} min ${s % 60} s"
+  } catch (Exception e) {
+    return currentBuild.durationString.replace(' and counting', '')
+  }
+}
+
+// tipo: 'ok' | 'fallo' | 'aviso' | 'info'
+def notificar(String asunto, String tipo, String titulo, String mensaje, List botones = []) {
+  try {
+    def archivo = '/var/jenkins_home/pnk-secretos/notify_email'
     if (!fileExists(archivo)) { echo 'Correo no configurado (falta notify_email): aviso omitido'; return }
     def para = readFile(archivo).trim()
     if (!para) { return }
-    mail to: para, subject: "[PNK] ${asunto}", body: "${cuerpo}\n\nBuild: ${env.BUILD_URL}\nRama: ${env.BRANCH_NAME}  Commit: ${(env.GIT_COMMIT ?: '?').take(7)}"
+    def color = [ok: '#1a7f37', fallo: '#cf222e', aviso: '#9a6700', info: '#0969da'][tipo] ?: '#0969da'
+    def url = urlBuild()
+    def repo = 'https://github.com/matiasNon/pnkSecurity'
+    def commit = '?', autor = '?', msj = '?', sha = env.GIT_COMMIT ?: ''
+    try {
+      def info = sh(returnStdout: true, script: 'git log -1 --format="%h%x1f%an%x1f%s" 2>/dev/null || true').trim()
+      def p = info.split('\u001f')
+      if (p.size() == 3) { commit = p[0]; autor = p[1]; msj = p[2] }
+    } catch (Exception e) { }
+    def filas = ''
+    try {
+      sh 'bash scripts/resumen-correo.sh || true'
+      if (fileExists('reports/correo-resumen.html')) { filas = readFile('reports/correo-resumen.html') }
+    } catch (Exception e) { }
+    def td = 'padding:6px 10px;border-bottom:1px solid #eee'
+    def dato = { k, v -> "<tr><td style=\"${td};color:#57606a;width:150px\">${k}</td><td style=\"${td}\">${v}</td></tr>" }
+    def datos = dato('Rama', esc(env.BRANCH_NAME)) +
+      dato('Commit', sha ? "<a href=\"${repo}/commit/${sha}\" style=\"color:#0969da\">${esc(commit)}</a> &mdash; ${esc(msj)}" : esc(commit)) +
+      dato('Autor', esc(autor)) +
+      dato('Build', "<a href=\"${url}\" style=\"color:#0969da\">#${env.BUILD_NUMBER}</a>") +
+      dato('Duracion', esc(duracion())) +
+      (env.APROBO ? dato('Aprobado por', "<b>${esc(env.APROBO)}</b>") : '')
+    def links = ''
+    botones.each { b -> links += "<a href=\"${b[1]}\" style=\"display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:bold;${b.size() > 2 && b[2] ? "background:${color};color:#fff" : 'background:#f6f8fa;color:#24292f;border:1px solid #d0d7de'}\">${b[0]}</a>" }
+    links += "<a href=\"${url}\" style=\"display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;border-radius:6px;text-decoration:none;background:#f6f8fa;color:#24292f;border:1px solid #d0d7de\">Ver build</a>"
+    links += "<a href=\"${url}console\" style=\"display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;border-radius:6px;text-decoration:none;background:#f6f8fa;color:#24292f;border:1px solid #d0d7de\">Consola</a>"
+    def bloque = filas ? '''<h3 style="font-size:15px;margin:18px 0 6px">Controles de seguridad y pruebas</h3>
+<table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="background:#f6f8fa"><th style="text-align:left;padding:6px 10px">Control</th><th style="text-align:left;padding:6px 10px">Resultado</th><th style="text-align:left;padding:6px 10px">Detalle</th></tr>FILAS</table>
+<p style="font-size:12px;color:#57606a;margin:8px 0 0">Umbral de bloqueo: CVSS &ge; 7 (alta o critica), cualquier secreto, cualquier prueba fallida, alertas altas de ZAP.</p>'''.replace('FILAS', filas) : ''
+    def html = """<div style="font-family:Segoe UI,Arial,sans-serif;max-width:680px;margin:auto;color:#24292f">
+<div style="background:${color};color:#fff;padding:16px 20px;border-radius:8px 8px 0 0">
+<div style="font-size:12px;opacity:.85">Carta digital PNK &middot; Jenkins (AWS)</div>
+<div style="font-size:20px;font-weight:bold;margin-top:4px">${esc(titulo)}</div></div>
+<div style="border:1px solid #d0d7de;border-top:0;border-radius:0 0 8px 8px;padding:16px 20px">
+<p style="margin:0 0 12px">${mensaje}</p>
+<div style="margin:0 0 14px">${links}</div>
+<table style="border-collapse:collapse;width:100%;font-size:14px">${datos}</table>
+${bloque}
+<p style="font-size:12px;color:#6e7781;margin:16px 0 0">Mensaje automatico del pipeline CI/CD (Jenkinsfile). Programacion Segura CI3064 &middot; INACAP La Serena.</p>
+</div></div>"""
+    mail to: para, subject: "[PNK] ${asunto}", body: html, mimeType: 'text/html', charset: 'UTF-8'
   } catch (Exception e) {
     echo "No se pudo enviar el correo (${e.message}); el build continua"
   }
@@ -244,8 +306,11 @@ pipeline {
       when { expression { currentBuild.currentResult == 'SUCCESS' && env.BRANCH_NAME == 'produccion' } }
       steps {
         script {
-          notificar("Aprobacion pendiente: produccion #${env.BUILD_NUMBER}",
-            "Todos los filtros de seguridad y las pruebas pasaron.\nEl despliegue a produccion espera que matias o savka lo aprueben o lo rechacen (se cancela solo a los 20 minutos).")
+          def limite = sh(returnStdout: true, script: 'TZ=America/Santiago date -d "+20 min" "+%H:%M" 2>/dev/null || true').trim()
+          notificar("Aprobacion pendiente: produccion #${env.BUILD_NUMBER}", 'aviso', 'Despliegue esperando tu aprobacion',
+            "Todas las pruebas y los filtros de seguridad pasaron. El despliegue a produccion espera que <b>matias</b> o <b>savka</b> lo apruebe o lo rechace" +
+            (limite ? " antes de las <b>${limite}</b> (hora de Chile)" : '') + '; si nadie responde en 20 minutos se cancela solo y no se despliega nada.',
+            [['Aprobar o rechazar', "${urlBuild()}input/", true]])
         }
       }
     }
@@ -269,7 +334,10 @@ pipeline {
       steps {
         // APROBO la fija Jenkins con la cuenta que pulso "Aprobar y desplegar"; el registro queda como evidencia del build.
         sh 'mkdir -p reports && echo "Aprobado por $APROBO - commit $(git rev-parse --short HEAD) - build $BUILD_NUMBER" | tee reports/aprobacion.txt'
-        script { notificar("APROBADO por ${env.APROBO}: produccion #${env.BUILD_NUMBER}", "El despliegue fue aprobado por ${env.APROBO}. Comienza el despliegue a produccion.") }
+        script {
+          notificar("APROBADO por ${env.APROBO}: produccion #${env.BUILD_NUMBER}", 'info', "Aprobado por ${env.APROBO}",
+            "El despliegue fue aprobado por <b>${esc(env.APROBO)}</b>. Comienza la actualizacion de produccion: las instancias se reemplazan de a una (sin corte) y al final se verifica la version publicada.")
+        }
       }
     }
 
@@ -347,11 +415,20 @@ pipeline {
       // Un correo por build con el resultado final, sea cual sea (SUCCESS, FAILURE, ABORTED, UNSTABLE).
       script {
         def res = currentBuild.currentResult
-        def nota = [SUCCESS: 'Termino bien.' + (env.BRANCH_NAME == 'produccion' ? ' La version quedo desplegada en produccion.' : ''),
-                    FAILURE: 'Fallo: algun filtro de seguridad o prueba bloqueo el pipeline (ver las etapas en rojo). No se desplego nada.',
-                    ABORTED: 'Abortado: el despliegue fue rechazado, expiro la aprobacion o alguien lo cancelo. No se desplego nada.',
-                    UNSTABLE: 'Inestable: hubo pruebas con fallas.'].get(res, res)
-        notificar("${env.BRANCH_NAME} #${env.BUILD_NUMBER}: ${res}", "${nota}\nDuracion: ${currentBuild.durationString}")
+        def prod = env.BRANCH_NAME == 'produccion'
+        def corto = (env.GIT_COMMIT ?: '').take(7)
+        def sitio = 'https://carta.academiafightclub.cl'
+        def t = [SUCCESS: ['ok', prod ? 'Desplegado en produccion' : 'Pipeline aprobado',
+                           prod ? "Todas las pruebas y los filtros pasaron, se aprobo y la version <b>${corto}</b> quedo publicada en <a href='${sitio}'>${sitio}</a> (verificada en /api/health)."
+                                : 'Todas las pruebas y los filtros de seguridad pasaron. Esta rama no despliega; para publicar, el cambio se pasa a produccion.'],
+                 FAILURE: ['fallo', 'Pipeline bloqueado', 'Al menos una prueba o un filtro de seguridad no paso (ver BLOQUEA en la tabla y las etapas en rojo). <b>No se desplego nada</b>; produccion sigue con la version anterior.'],
+                 ABORTED: ['aviso', 'Despliegue no realizado', 'El build se detuvo: el despliegue fue <b>rechazado</b>, expiro el plazo de aprobacion o alguien lo cancelo. <b>No se desplego nada</b>; produccion sigue con la version anterior.'],
+                 UNSTABLE: ['aviso', 'Pipeline inestable', 'Hubo pruebas con fallas; revise el informe de pruebas.']][res] ?: ['info', res, res]
+        def botones = []
+        if (prod && res == 'SUCCESS') { botones << ['Abrir el sitio', sitio, true] }
+        botones << ['Informe ZAP', "${urlBuild()}OWASP_20ZAP/"]
+        botones << ['Informe de pruebas', "${urlBuild()}testReport/"]
+        notificar("${env.BRANCH_NAME} #${env.BUILD_NUMBER}: ${res}", t[0], t[1], t[2], botones)
       }
     }
   }
