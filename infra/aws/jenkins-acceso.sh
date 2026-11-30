@@ -7,6 +7,8 @@
 #   bash infra/aws/jenkins-acceso.sh clave <matias|savka>   imprime la clave de esa cuenta (Secrets Manager)
 # No acepta 0.0.0.0/0 salvo CONFIRMAR_ABIERTO=si (Jenkins expuesto a todo internet no se recomienda).
 set -euo pipefail
+# En Windows (Git Bash / cmd) el AWS CLI instalado por MSI no siempre esta en el PATH de bash.
+command -v aws >/dev/null 2>&1 || PATH="$PATH:/c/Program Files/Amazon/AWSCLIV2"
 STACK="${STACK_JENKINS:-carta-jenkins}"
 export AWS_DEFAULT_REGION="${AWS_REGION:-us-east-1}" AWS_PAGER=""
 salida() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
