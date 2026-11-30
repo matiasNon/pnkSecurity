@@ -37,6 +37,9 @@ const esquema = z.object({
   CLIENTE_PASSWORD: z.string().default(''),
   // Super administrador: la cuenta admin con este correo gestiona TODOS los restaurantes (las demas solo el suyo).
   SUPERADMIN_EMAIL: z.string().default('admin@gmail.com'),
+  // Version desplegada (commit corto de Git): la pone el despliegue y /api/health la informa para poder demostrar
+  // QUE version llego a cada ambiente. Solo letras, numeros, punto, guion y guion bajo.
+  APP_VERSION: z.string().regex(/^[A-Za-z0-9._-]{1,40}$/).default('desconocida'),
 });
 
 function cargarConfig(entorno = process.env) {

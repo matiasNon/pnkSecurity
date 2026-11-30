@@ -1,5 +1,5 @@
 // Pagina de seleccion de restaurante (/restaurantes): lista todos los restaurantes con su foto, direccion y numero de cartas,
-// con buscador por nombre. Solo lectura (GET /api/restaurantes). Cada tarjeta lleva a la carta publica (/restaurantes/:id).
+// con buscador por nombre. Solo lectura (GET /api/restaurantes). Cada tarjeta lleva a la carta publica (/restaurantes/:slug).
 // Seguridad: todo dato se inserta como texto (el() usa textContent/setAttribute); las imagenes pasan por urlSegura().
 (function () {
   'use strict';
@@ -28,12 +28,12 @@
     img.addEventListener('error', () => { if (!img.src.endsWith(LOGO_VACIO)) img.src = LOGO_VACIO; }, { once: true });
     const hay = r.cartas > 0;
     return el('article', { class: `rs-tarjeta${hay ? '' : ' rs-sin-cartas'}` },
-      el('a', { class: 'rs-foto', href: `/restaurantes/${r.id}`, tabindex: '-1', 'aria-hidden': 'true' }, img),
+      el('a', { class: 'rs-foto', href: `/restaurantes/${r.slug}`, tabindex: '-1', 'aria-hidden': 'true' }, img),
       el('div', { class: 'rs-cuerpo' },
         el('span', { class: `rs-etiqueta${hay ? '' : ' vacia'}`, text: hay ? `${r.cartas} ${r.cartas === 1 ? 'carta' : 'cartas'}` : 'Sin cartas aún' }),
         el('h2', { class: 'rs-nombre', text: r.nombre }),
         el('p', { class: 'rs-direccion' }, el('i', { class: 'ti-location-pin', 'aria-hidden': 'true' }), ' ', direccion(r) || 'Dirección no informada'),
-        el('a', { class: 'cm-btn cm-btn-verde rs-ver', href: `/restaurantes/${r.id}`, 'aria-label': `Ver la carta de ${r.nombre}`, text: 'Ver carta' })));
+        el('a', { class: 'cm-btn cm-btn-verde rs-ver', href: `/restaurantes/${r.slug}`, 'aria-label': `Ver la carta de ${r.nombre}`, text: 'Ver carta' })));
   }
 
   function pintar(lista, restaurantes, filtro) {

@@ -102,13 +102,13 @@
             <tr><td><span class="metodo get">GET</span></td><td><code>/api/sesion</code></td><td>Sesión actual y token CSRF</td><td><span class="prot publico">Público</span></td></tr>
             <tr><td><span class="metodo post">POST</span></td><td><code>/api/login</code></td><td>Iniciar sesión</td><td><span class="prot csrf">CSRF</span></td></tr>
             <tr><td><span class="metodo post">POST</span></td><td><code>/api/logout</code></td><td>Cerrar sesión</td><td><span class="prot csrf">CSRF</span></td></tr>
-            <tr><td><span class="metodo get">GET</span></td><td><code>/api/restaurantes/:id</code></td><td>Carta pública (cartas, categorías, productos)</td><td><span class="prot publico">Público</span></td></tr>
-            <tr><td><span class="metodo get">GET</span></td><td><code>/api/restaurantes/:id/carrito</code></td><td>Ver carrito (Read)</td><td><span class="prot publico">Sesión anónima</span></td></tr>
-            <tr><td><span class="metodo post">POST</span></td><td><code>/api/restaurantes/:id/carrito/items</code></td><td>Agregar producto (Create)</td><td><span class="prot csrf">CSRF</span></td></tr>
-            <tr><td><span class="metodo put">PATCH</span></td><td><code>/api/restaurantes/:id/carrito/items/:pos</code></td><td>Cambiar cantidad (Update)</td><td><span class="prot csrf">CSRF</span></td></tr>
-            <tr><td><span class="metodo delete">DELETE</span></td><td><code>/api/restaurantes/:id/carrito/items/:pos</code></td><td>Quitar un producto (Delete)</td><td><span class="prot csrf">CSRF</span></td></tr>
-            <tr><td><span class="metodo delete">DELETE</span></td><td><code>/api/restaurantes/:id/carrito</code></td><td>Vaciar carrito</td><td><span class="prot csrf">CSRF</span></td></tr>
-            <tr><td><span class="metodo post">POST</span></td><td><code>/api/restaurantes/:id/comentarios</code></td><td>Publicar comentario</td><td><span class="prot csrf">CSRF</span></td></tr>
+            <tr><td><span class="metodo get">GET</span></td><td><code>/api/restaurantes/:slug</code></td><td>Carta pública (cartas, categorías, productos)</td><td><span class="prot publico">Público</span></td></tr>
+            <tr><td><span class="metodo get">GET</span></td><td><code>/api/restaurantes/:slug/carrito</code></td><td>Ver carrito (Read)</td><td><span class="prot publico">Sesión anónima</span></td></tr>
+            <tr><td><span class="metodo post">POST</span></td><td><code>/api/restaurantes/:slug/carrito/items</code></td><td>Agregar producto (Create)</td><td><span class="prot csrf">CSRF</span></td></tr>
+            <tr><td><span class="metodo put">PATCH</span></td><td><code>/api/restaurantes/:slug/carrito/items/:pos</code></td><td>Cambiar cantidad (Update)</td><td><span class="prot csrf">CSRF</span></td></tr>
+            <tr><td><span class="metodo delete">DELETE</span></td><td><code>/api/restaurantes/:slug/carrito/items/:pos</code></td><td>Quitar un producto (Delete)</td><td><span class="prot csrf">CSRF</span></td></tr>
+            <tr><td><span class="metodo delete">DELETE</span></td><td><code>/api/restaurantes/:slug/carrito</code></td><td>Vaciar carrito</td><td><span class="prot csrf">CSRF</span></td></tr>
+            <tr><td><span class="metodo post">POST</span></td><td><code>/api/restaurantes/:slug/comentarios</code></td><td>Publicar comentario</td><td><span class="prot csrf">CSRF</span></td></tr>
             <tr class="grupo"><td colspan="4">CRUD del panel · recurso = <code>cartas</code> | <code>categorias</code> | <code>productos</code></td></tr>
             <tr><td><span class="metodo get">GET</span></td><td><code>/api/admin/:recurso</code></td><td>Listar (Read)</td><td><span class="prot admin">Admin</span></td></tr>
             <tr><td><span class="metodo get">GET</span></td><td><code>/api/admin/:recurso/:id</code></td><td>Ver uno (Read)</td><td><span class="prot admin">Admin</span></td></tr>

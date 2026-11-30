@@ -60,7 +60,7 @@ for capa in $CAPAS; do reemplazar_capa "$capa"; done
 
 DNS=$(salida DnsBalanceador)
 echo "Verificacion a traves del ALB:"
-for ruta in /restaurantes/1 /api/health /api/restaurantes/1; do
+for ruta in /restaurantes/africa-restobar /api/health /api/restaurantes/africa-restobar; do
   printf '  %-22s %s\n' "$ruta" "$(curl -sk -o /dev/null -m 10 -w '%{http_code}' "https://$DNS$ruta")"
 done
-echo "Actualizado en $(( ($(date +%s) - inicio) / 60 )) min: https://$DNS/restaurantes/1"
+echo "Actualizado en $(( ($(date +%s) - inicio) / 60 )) min: https://$DNS/restaurantes/africa-restobar"

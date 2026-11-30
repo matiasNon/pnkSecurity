@@ -20,6 +20,8 @@ services:
     env_file: .env.aws
     environment:
       APP_ENV: prod
+      # Commit desplegado (lo exporta el arranque de la instancia); /api/health lo informa.
+      APP_VERSION: "${APP_VERSION:-desconocida}"
       NODE_ENV: production
       PORT: "3000"
       # En AWS las migraciones y el rol de minimo privilegio los aplica scripts/preparar-bd.js con el usuario maestro

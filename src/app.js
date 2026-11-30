@@ -43,9 +43,9 @@ function crearApp({ cfg, pool }) {
   const salud = async (req, res) => {
     try {
       await pool.query('SELECT 1');
-      res.set('Cache-Control', 'no-store').json({ estado: 'ok', servicio: 'backend' });
+      res.set('Cache-Control', 'no-store').json({ estado: 'ok', servicio: 'backend', ambiente: cfg.APP_ENV, version: cfg.APP_VERSION });
     } catch {
-      res.status(503).set('Cache-Control', 'no-store').json({ estado: 'error', servicio: 'backend' });
+      res.status(503).set('Cache-Control', 'no-store').json({ estado: 'error', servicio: 'backend', ambiente: cfg.APP_ENV, version: cfg.APP_VERSION });
     }
   };
   app.get('/health', salud);

@@ -7,7 +7,7 @@ Que mostrar y que decir, por bloques. No contiene claves. Comando de apoyo: `bas
 ```
 ANTES DE LA CLASE (1 h antes)
   [1] AWS Academy: Start Lab (cuenta de Savka) ..... esperar circulo verde
-  [2] Abrir https://carta.academiafightclub.cl/restaurantes/1 ... 200 (si 503: esperar 5 min)
+  [2] Abrir https://carta.academiafightclub.cl/restaurantes/africa-restobar ... 200 (si 503: esperar 5 min)
   [3] Abrir Docker Desktop
   [4] Copiar credenciales AWS (AWS Details > AWS CLI > Show)
   [5] bash scripts/jenkins-aws.sh ............... Jenkins listo + deploy de prueba (~13 min)
@@ -141,7 +141,7 @@ Recorrido en el panel, en este orden:
 1. **DNS -> Records:** el registro **CNAME `carta`**, destino = nombre DNS del balanceador de AWS, con la **nube naranja (Proxied)**. Decir: "Esto hace que Cloudflare reciba al visitante y reenvie a AWS."
 2. **SSL/TLS -> Overview:** modo **Full**. Decir: "El visitante ve el certificado de Cloudflare; entre Cloudflare y AWS tambien va cifrado. No usamos Full (strict) porque el balanceador tiene un certificado autofirmado; mejora opcional en la seccion 5 del documento."
 3. **SSL/TLS -> Edge Certificates -> Always Use HTTPS:** activado. Decir: "Por eso HTTP responde 301 hacia HTTPS."
-4. (Opcional) En una terminal: `curl -sI https://carta.academiafightclub.cl/restaurantes/1` muestra `Server: cloudflare`, HSTS y CSP.
+4. (Opcional) En una terminal: `curl -sI https://carta.academiafightclub.cl/restaurantes/africa-restobar` muestra `Server: cloudflare`, HSTS y CSP.
 
 Flujo para dibujar en la pizarra:
 ```

@@ -77,15 +77,15 @@ pausa
 # ------------------------------------------------------------------------------------------------------------------
 titulo "3. CLOUDFLARE: DNS + HTTPS (paso manual de la Eva 3)"
 decir "El visitante entra por Cloudflare (DNS + certificado HTTPS + proxy); Cloudflare reenvia al balanceador de AWS."
-cmd "curl -sI $URL/restaurantes/1"
-curl -sI --max-time 20 "$URL/restaurantes/1" | grep -iE "^(HTTP|server|strict-transport|content-security|x-frame|x-content-type)" | cut -c1-110
-printf "   HTTP -> HTTPS (debe ser 301): "; codigo "${URL/https:/http:}/restaurantes/1"; echo
+cmd "curl -sI $URL/restaurantes/africa-restobar"
+curl -sI --max-time 20 "$URL/restaurantes/africa-restobar" | grep -iE "^(HTTP|server|strict-transport|content-security|x-frame|x-content-type)" | cut -c1-110
+printf "   HTTP -> HTTPS (debe ser 301): "; codigo "${URL/https:/http:}/restaurantes/africa-restobar"; echo
 decir "La unica parte manual es crear el CNAME en Cloudflare apuntando al nombre DNS del balanceador (docs/CLOUDFLARE.md)."
 pausa
 
 # ------------------------------------------------------------------------------------------------------------------
 titulo "4. LA APLICACION FUNCIONA (Eva 3)"
-for p in /restaurantes/1 /restaurantes/2 /restaurantes/7 /api/restaurantes/1 /privacidad /admin; do
+for p in /restaurantes/africa-restobar /restaurantes/restaurant-la-bahia /restaurantes/la-pica-de-carolina /api/restaurantes/africa-restobar /privacidad /admin; do
   c=$(codigo "$URL$p"); printf "   %-26s %s  " "$p" "$c"; estado "$c" 200; echo
 done
 decir "Ahora, en el navegador: ver la carta, agregar al carrito, iniciar sesion, comentar y entrar a /admin (CRUD de productos)."
@@ -95,7 +95,7 @@ pausa
 titulo "5. SEGURIDAD: los ataques de la version vulnerable ya no funcionan (OWASP / ASVS)"
 c=$(codigo "$URL/api/restaurantes/1%20OR%201=1"); printf "   SQL injection en el id          -> %s  " "$c"; estado "$c" 404; echo
 c=$(codigo "$URL/api/restaurantes/abc");           printf "   id con letras                   -> %s  " "$c"; estado "$c" 404; echo
-c=$(codigo -X POST -H 'Content-Type: application/json' -d '{"texto":"x"}' "$URL/api/restaurantes/1/comentarios"); printf "   POST sin token CSRF             -> %s  " "$c"; estado "$c" 403; echo
+c=$(codigo -X POST -H 'Content-Type: application/json' -d '{"texto":"x"}' "$URL/api/restaurantes/africa-restobar/comentarios"); printf "   POST sin token CSRF             -> %s  " "$c"; estado "$c" 403; echo
 c=$(codigo -X POST -H 'Content-Type: application/json' -d '{"email":"admin@gmail.com","password":"incorrecta"}' "$URL/api/login"); printf "   Login sin token CSRF            -> %s  " "$c"; estado "$c" 403; echo
 decir "Consultas parametrizadas, validacion con zod, CSRF, CSP/HSTS, sesiones en PostgreSQL, hash de claves, limite de intentos."
 pausa
@@ -128,7 +128,7 @@ if [ "${HA:-0}" = "1" ]; then
   decir "Apago el backend $INST. El Auto Scaling lo reemplaza solo."
   A autoscaling terminate-instance-in-auto-scaling-group --instance-id "$INST" --no-should-decrement-desired-capacity --query 'Activity.Description' --output text
   for i in $(seq 1 12); do
-    w=$(codigo "$URL/restaurantes/1"); x=$(codigo "$URL/api/restaurantes/1")
+    w=$(codigo "$URL/restaurantes/africa-restobar"); x=$(codigo "$URL/api/restaurantes/africa-restobar")
     n=$(A autoscaling describe-auto-scaling-groups --auto-scaling-group-names "$STACK-asg-back" --query 'length(AutoScalingGroups[0].Instances[?LifecycleState==`InService`])' --output text)
     printf "   %s sitio:%s api:%s  backends InService:%s\n" "$(date +%T)" "$w" "$x" "$n"; sleep 10
   done

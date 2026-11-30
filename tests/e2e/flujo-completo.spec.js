@@ -20,7 +20,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
     // COOP se ignora en origenes HTTP que no son localhost (QA por HTTP interno): no es un fallo de la aplicacion.
     page.on('console', (m) => { if (m.type() === 'error' && !/Cross-Origin-Opener-Policy/.test(m.text())) errores.push(m.text()); });
 
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await expect(page.getByRole('heading', { name: 'Afríca Restobar' })).toBeVisible();
     await expect(page.locator('.cm-slide.activa').getByText('Menús Destacados')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Seleccionar' }).first()).toBeVisible();
@@ -34,7 +34,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-04 un login incorrecto muestra un mensaje generico', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByPlaceholder('Usuario').fill('alondra@gmail.com');
     await page.getByPlaceholder('Contraseña').fill('clave-equivocada');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -43,7 +43,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-03 agregar productos al carrito y revisarlos', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.locator('a.button[id="5"]').first().click();
     await expect(page.locator('#myModal')).toBeVisible();
     await expect(page.getByText('ha sido agregado sin problemas')).toBeVisible();
@@ -59,11 +59,11 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-03 cambiar la cantidad con los botones - / + (UPDATE)', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.locator('a.button[id="5"]').first().click();
     await expect(page.locator('#myModal')).toBeVisible();
     await page.locator('#myModal .close').click();
-    await page.goto('/restaurantes/1/carrito');
+    await page.goto('/restaurantes/africa-restobar/carrito');
     const fila = page.locator('tbody tr', { hasText: 'Lomo a lo Pobre' });
     await expect(fila.locator('.car-num')).toHaveText('1');
     await expect(fila.locator('.car-paso.menos')).toBeDisabled();
@@ -81,12 +81,12 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-03 eliminar un producto y vaciar el carrito', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.locator('a.button[id="2"]').first().click();
     await expect(page.locator('#myModal')).toBeVisible();
     await page.locator('#myModal .close').click();
     await expect(page.locator('#myModal')).toBeHidden();
-    await page.goto('/restaurantes/1/carrito');
+    await page.goto('/restaurantes/africa-restobar/carrito');
     // Solo filas de productos (con boton eliminar); el carrito vacio muestra una fila de aviso.
     const filas = page.locator('tbody tr:has(a.elim)');
     const antes = await filas.count();
@@ -99,7 +99,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-04 / RF-05 iniciar sesion y comentar (el HTML se muestra como texto)', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByPlaceholder('Usuario').fill('alondra@gmail.com');
     await page.getByPlaceholder('Contraseña').fill('alondra01');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -114,7 +114,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-04 cerrar sesion', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByPlaceholder('Usuario').fill('alondra@gmail.com');
     await page.getByPlaceholder('Contraseña').fill('alondra01');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -123,7 +123,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-06 el administrador crea un producto con foto y aparece en la carta', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByPlaceholder('Usuario').fill('admin@gmail.com');
     await page.getByPlaceholder('Contraseña').fill('admin01');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -146,7 +146,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
     await expect(page.getByText('Registro creado.')).toBeVisible();
     await expect(page.getByRole('cell', { name: `Plato e2e ${sufijo}`, exact: true })).toBeVisible();
 
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByRole('tab', { name: 'Principales' }).click(); // el producto esta en la carta "Principales"
     await expect(page.getByText(`Plato e2e ${sufijo}`).first()).toBeVisible();
     await expect(page.getByText('$ 7.800').first()).toBeVisible();
@@ -154,7 +154,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
   });
 
   test('RF-06 el administrador elimina el producto creado', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByPlaceholder('Usuario').fill('admin@gmail.com');
     await page.getByPlaceholder('Contraseña').fill('admin01');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -167,12 +167,12 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
     await expect(fila.getByRole('button', { name: /Confirmar eliminación/ })).toHaveText('¿Confirmar?');
     await fila.getByRole('button', { name: /Confirmar eliminación/ }).click();
     await expect(page.getByText('Registro eliminado.')).toBeVisible();
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await expect(page.getByText(`Plato e2e ${sufijo}`)).toHaveCount(0);
   });
 
   test('ASVS V8 un cliente sin rol de administrador no accede al panel', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByPlaceholder('Usuario').fill('alondra@gmail.com');
     await page.getByPlaceholder('Contraseña').fill('alondra01');
     await page.getByRole('button', { name: 'Ingresar' }).click();
@@ -244,14 +244,14 @@ test.describe('Consola del backend (/api/)', () => {
 
 test.describe('Privacidad (Ley 19.628 / 21.719)', () => {
   test('aviso de privacidad accesible desde el pie y panel "Mis datos" con sesion', async ({ page }) => {
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByRole('link', { name: 'Política de privacidad y tus datos' }).click();
     await expect(page).toHaveURL(/\/privacidad$/);
     await expect(page.getByRole('heading', { name: 'Política de privacidad y tus datos' })).toBeVisible();
     await expect(page.getByText('Amazon Web Services')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Iniciar sesión' })).toBeVisible();
 
-    await page.goto('/restaurantes/1');
+    await page.goto('/restaurantes/africa-restobar');
     await page.getByPlaceholder('Usuario').fill('alondra@gmail.com');
     await page.getByPlaceholder('Contraseña').fill('alondra01');
     await page.getByRole('button', { name: 'Ingresar' }).click();

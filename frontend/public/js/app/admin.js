@@ -26,7 +26,7 @@
   // 401/403/404 de la API -> pagina de error; true si hubo error.
   function falla(r) {
     if (r.ok) return false;
-    if (r.status === 401) { location.replace('/restaurantes/1#ingresar'); return true; }
+    if (r.status === 401) { location.replace('/restaurantes'); return true; }
     else if (r.status === 403) paginaError('Acceso restringido');
     else if (r.status === 404) paginaError('Registro no encontrado');
     else paginaError('Ha ocurrido un error. Intente nuevamente más tarde.');
@@ -82,7 +82,7 @@
     salir.addEventListener('submit', async (e) => {
       e.preventDefault();
       await pedir('POST', '/api/logout');
-      location.href = `/restaurantes/${restaurante.id}`;
+      location.href = `/restaurantes/${restaurante.slug}`;
     });
     return el('header', { class: 'cm-header' },
       el('div', { class: 'cm-contenedor cm-header-fila' },
@@ -96,7 +96,7 @@
             el('i', { class: 'ti-exchange-vertical', 'aria-hidden': 'true' }), ' Restaurantes'),
           usuario.superadmin ? selectorRestaurante() : null,
           el('span', { class: 'cm-saludo', text: usuario.superadmin ? 'Súper admin' : `Administrador: ${usuario.nombre}` }),
-          el('a', { class: 'cm-btn cm-btn-claro', href: `/restaurantes/${restaurante.id}`, text: 'Ver la carta' }),
+          el('a', { class: 'cm-btn cm-btn-claro', href: `/restaurantes/${restaurante.slug}`, text: 'Ver la carta' }),
           salir)),
       el('nav', { class: 'adm-nav', 'aria-label': 'Secciones del panel' }, el('div', { class: 'cm-contenedor adm-nav-fila' },
         el('a', { class: `adm-tab${activo === 'resumen' ? ' activa' : ''}`, href: '/admin', 'aria-current': activo === 'resumen' ? 'page' : null },
@@ -142,7 +142,7 @@
           el('h1', { text: 'Panel de administración' }),
           el('p', {}, `Hola, ${usuario.nombre}. `, usuario.superadmin ? 'Como súper admin puedes gestionar todos los restaurantes; ahora administras la carta de ' : 'Desde aquí administras la carta de ', el('b', { text: restaurante.nombre }), '.')),
         el('div', { class: 'adm-bienvenida-acciones' },
-          el('a', { class: 'cm-btn cm-btn-verde', href: `/restaurantes/${restaurante.id}`, text: 'Ver mi carta pública' }),
+          el('a', { class: 'cm-btn cm-btn-verde', href: `/restaurantes/${restaurante.slug}`, text: 'Ver mi carta pública' }),
           el('a', { class: 'cm-btn cm-btn-claro', href: '/restaurantes', text: 'Ver otros restaurantes' }))),
       usuario.superadmin ? formularioRestaurante() : null,
       el('section', { class: 'adm-kpis' },

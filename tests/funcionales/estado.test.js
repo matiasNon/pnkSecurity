@@ -68,7 +68,7 @@ describe('Consola del backend', () => {
   });
 
   test('OPTIONS responde 405 sin cabeceras CORS (pentest 11-11-2026)', async () => {
-    const res = await request(env.app).options('/api/restaurantes/1').set('Origin', 'https://evil.example');
+    const res = await request(env.app).options('/api/restaurantes/africa-restobar').set('Origin', 'https://evil.example');
     expect(res.status).toBe(405);
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });

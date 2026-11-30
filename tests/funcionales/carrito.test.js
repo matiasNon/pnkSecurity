@@ -2,7 +2,7 @@
 // RF-03 Carrito (API) | ASVS v5 V2 (validacion), V3.5 (CSRF), V8 (control de acceso), V2.3 (logica de negocio)
 
 const request = require('supertest');
-const { crearEntorno, tokenDe } = require('../ayuda');
+const { crearEntorno, tokenDe, slugRest } = require('../ayuda');
 
 let env;
 beforeAll(() => { env = crearEntorno(); });
@@ -14,8 +14,8 @@ async function agenteConToken() {
   return { agente, csrf };
 }
 const agregar = (agente, csrf, rid, datos) =>
-  agente.post(`/api/restaurantes/${rid}/carrito/items`).set('X-CSRF-Token', csrf).send(datos);
-const verCarrito = async (agente, rid = 1) => (await agente.get(`/api/restaurantes/${rid}/carrito`)).body.items;
+  agente.post(`/api/restaurantes/${slugRest(rid)}/carrito/items`).set('X-CSRF-Token', csrf).send(datos);
+const verCarrito = async (agente, rid = 1) => (await agente.get(`/api/restaurantes/${slugRest(rid)}/carrito`)).body.items;
 
 describe('RF-03 Agregar, ver y quitar productos', () => {
   test('agregar un producto lo deja en el carrito con nombre y precio de la BD', async () => {
@@ -38,7 +38,7 @@ describe('RF-03 Agregar, ver y quitar productos', () => {
     const { agente, csrf } = await agenteConToken();
     await agregar(agente, csrf, 1, { iditems: 5 });
     await agregar(agente, csrf, 1, { iditems: 2 });
-    const r = await agente.delete('/api/restaurantes/1/carrito/items/1').set('X-CSRF-Token', csrf);
+    const r = await agente.delete('/api/restaurantes/africa-restobar/carrito/items/1').set('X-CSRF-Token', csrf);
     expect(r.status).toBe(200);
     const items = await verCarrito(agente);
     expect(items.map((i) => i.id)).toEqual([2]);
@@ -48,7 +48,7 @@ describe('RF-03 Agregar, ver y quitar productos', () => {
   test('"Eliminar todo" vacia el carrito', async () => {
     const { agente, csrf } = await agenteConToken();
     await agregar(agente, csrf, 1, { iditems: 5 });
-    const r = await agente.delete('/api/restaurantes/1/carrito').set('X-CSRF-Token', csrf);
+    const r = await agente.delete('/api/restaurantes/africa-restobar/carrito').set('X-CSRF-Token', csrf);
     expect(r.status).toBe(200);
     expect(await verCarrito(agente)).toEqual([]);
   });
@@ -56,10 +56,10 @@ describe('RF-03 Agregar, ver y quitar productos', () => {
   test('el carrito es por restaurante: lo agregado en el 1 no aparece en el 2', async () => {
     const { agente, csrf } = await agenteConToken();
     await agregar(agente, csrf, 1, { iditems: 5 });
-    const r = await agente.get('/api/restaurantes/2/carrito');
+    const r = await agente.get('/api/restaurantes/restaurant-la-bahia/carrito');
     expect(r.status).toBe(200);
     expect(r.body.items).toEqual([]);
-    expect(r.body.restaurante.id).toBe(2);
+    expect(r.body.restaurante.slug).toBe('restaurant-la-bahia');
   });
 
   test('un visitante nuevo tiene el carrito vacio (no ve el de otra sesion)', async () => {
@@ -72,7 +72,7 @@ describe('RF-03 Agregar, ver y quitar productos', () => {
 
 describe('RF-03 UPDATE del carrito: cantidad (PATCH)', () => {
   const cambiar = (agente, csrf, pos, datos, rid = 1) =>
-    agente.patch(`/api/restaurantes/${rid}/carrito/items/${pos}`).set('X-CSRF-Token', csrf).send(datos);
+    agente.patch(`/api/restaurantes/${slugRest(rid)}/carrito/items/${pos}`).set('X-CSRF-Token', csrf).send(datos);
 
   test('agregar dos veces el mismo producto suma la cantidad en una sola linea', async () => {
     const { agente, csrf } = await agenteConToken();
@@ -125,8 +125,8 @@ describe('RF-03 UPDATE del carrito: cantidad (PATCH)', () => {
   test('PATCH sin token CSRF responde 403 y solo acepta JSON (415)', async () => {
     const { agente, csrf } = await agenteConToken();
     await agregar(agente, csrf, 1, { iditems: 5 });
-    expect((await agente.patch('/api/restaurantes/1/carrito/items/1').send({ cantidad: 3 })).status).toBe(403);
-    expect((await agente.patch('/api/restaurantes/1/carrito/items/1').set('X-CSRF-Token', csrf)
+    expect((await agente.patch('/api/restaurantes/africa-restobar/carrito/items/1').send({ cantidad: 3 })).status).toBe(403);
+    expect((await agente.patch('/api/restaurantes/africa-restobar/carrito/items/1').set('X-CSRF-Token', csrf)
       .type('form').send({ cantidad: 3 })).status).toBe(415);
     expect((await verCarrito(agente))[0].cantidad).toBe(1);
   });
@@ -179,13 +179,13 @@ describe('Reglas de negocio y validacion', () => {
 
   test('solo se acepta application/json (415 con un formulario HTML)', async () => {
     const { agente, csrf } = await agenteConToken();
-    const r = await agente.post('/api/restaurantes/1/carrito/items').set('X-CSRF-Token', csrf).type('form').send({ iditems: 5 });
+    const r = await agente.post('/api/restaurantes/africa-restobar/carrito/items').set('X-CSRF-Token', csrf).type('form').send({ iditems: 5 });
     expect(r.status).toBe(415);
   });
 
   test('un JSON malformado responde 400 sin detalle tecnico', async () => {
     const { agente, csrf } = await agenteConToken();
-    const r = await agente.post('/api/restaurantes/1/carrito/items').set('X-CSRF-Token', csrf)
+    const r = await agente.post('/api/restaurantes/africa-restobar/carrito/items').set('X-CSRF-Token', csrf)
       .set('Content-Type', 'application/json').send('{"iditems": 5');
     expect(r.status).toBe(400);
     expect(r.text).not.toMatch(/SyntaxError|at .*\.js/);
@@ -201,7 +201,7 @@ describe('Reglas de negocio y validacion', () => {
 describe('ASVS V3.5 CSRF en el carrito', () => {
   test('sin token CSRF responde 403 y no se agrega nada', async () => {
     const { agente } = await agenteConToken();
-    const r = await agente.post('/api/restaurantes/1/carrito/items').send({ iditems: 5 });
+    const r = await agente.post('/api/restaurantes/africa-restobar/carrito/items').send({ iditems: 5 });
     expect(r.status).toBe(403);
     expect(r.body.codigo).toBe('csrf');
     expect(await verCarrito(agente)).toEqual([]);
@@ -220,12 +220,12 @@ describe('ASVS V3.5 CSRF en el carrito', () => {
 
   test('DELETE sin token tambien se rechaza', async () => {
     const { agente } = await agenteConToken();
-    expect((await agente.delete('/api/restaurantes/1/carrito')).status).toBe(403);
-    expect((await agente.delete('/api/restaurantes/1/carrito/items/1')).status).toBe(403);
+    expect((await agente.delete('/api/restaurantes/africa-restobar/carrito')).status).toBe(403);
+    expect((await agente.delete('/api/restaurantes/africa-restobar/carrito/items/1')).status).toBe(403);
   });
 
   test('el metodo GET no modifica el carrito (404, la ruta no existe)', async () => {
     const { agente } = await agenteConToken();
-    expect((await agente.get('/api/restaurantes/1/carrito/items')).status).toBe(404);
+    expect((await agente.get('/api/restaurantes/africa-restobar/carrito/items')).status).toBe(404);
   });
 });

@@ -56,4 +56,12 @@ async function limpiarIntentos(pool) {
   await pool.query('DELETE FROM intentos');
 }
 
-module.exports = { entornoPrueba, crearEntorno, tokenDe, iniciarSesion, limpiarIntentos, UPLOAD_DIR };
+// Los restaurantes se identifican en la URL por su nombre (slug), no por su id numerico. Las pruebas conocen los ids de la
+// semilla: esta tabla los traduce. Un valor que no sea un numero conocido pasa tal cual (sirve para probar entradas invalidas).
+const SLUGS = {
+  1: 'africa-restobar', 2: 'restaurant-la-bahia', 3: 'la-esquina-del-sabor', 4: 'la-pica-de-armando',
+  5: 'donde-carlos', 6: 'restopenka', 7: 'la-pica-de-carolina',
+};
+const slugRest = (rid) => (SLUGS[rid] !== undefined ? SLUGS[rid] : String(rid));
+
+module.exports = { slugRest, SLUGS, entornoPrueba, crearEntorno, tokenDe, iniciarSesion, limpiarIntentos, UPLOAD_DIR };

@@ -8,7 +8,7 @@
   function sinSesion() {
     panel.replaceChildren(
       el('p', { text: 'Para ver, corregir, descargar o eliminar tus datos, primero inicia sesión.' }),
-      el('a', { class: 'cm-btn cm-btn-verde', href: '/restaurantes/1#ingresar', text: 'Iniciar sesión' }));
+      el('a', { class: 'cm-btn cm-btn-verde', href: '/restaurantes', text: 'Elegir restaurante e iniciar sesión' }));
   }
 
   function conSesion() {
@@ -52,7 +52,7 @@
         if (r.ok) {
           estado.usuario = null;
           panel.replaceChildren(el('p', { class: 'pv-aviso', role: 'status', text: 'Tu cuenta fue eliminada. Gracias por usar la Carta Digital.' }),
-            el('a', { class: 'cm-btn cm-btn-verde', href: '/restaurantes/1', text: 'Volver a la carta' }));
+            el('a', { class: 'cm-btn cm-btn-verde', href: '/restaurantes', text: 'Volver a los restaurantes' }));
         } else {
           mensaje(r.datos.error || 'No se pudo eliminar la cuenta.', true);
         }

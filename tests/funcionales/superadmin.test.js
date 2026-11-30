@@ -2,6 +2,7 @@
 // Super admin: la cuenta admin@gmail.com gestiona TODOS los restaurantes (elige cual administrar y crea nuevos);
 // los demas admin siguen limitados al suyo. ASVS v5 V8 (control de acceso, IDOR) | ISO 27001 A.5.15
 
+const request = require('supertest');
 const { crearEntorno, iniciarSesion, limpiarIntentos } = require('../ayuda');
 
 let env;
@@ -68,9 +69,9 @@ describe('Super admin: crea restaurantes', () => {
     const r = await nuevoRest(s, REST);
     expect(r.status).toBe(201);
     const panel = await s.agente.get('/api/admin');
-    expect(panel.body.restaurante).toEqual({ id: r.body.id, nombre: 'QA Resto Nuevo' });
+    expect(panel.body.restaurante).toEqual({ id: r.body.id, nombre: 'QA Resto Nuevo', slug: 'qa-resto-nuevo' });
     const lista = await s.agente.get('/api/restaurantes');
-    expect(lista.body.restaurantes.find((x) => x.id === r.body.id)).toMatchObject({ nombre: 'QA Resto Nuevo', calle: 'QA Calle', cartas: 0 });
+    expect(lista.body.restaurantes.find((x) => x.slug === 'qa-resto-nuevo')).toMatchObject({ nombre: 'QA Resto Nuevo', calle: 'QA Calle', cartas: 0 });
   });
 
   test('valida los campos (RUT, telefono, correo) y no crea nada si son invalidos', async () => {
@@ -98,5 +99,26 @@ describe('Los demas usuarios no pueden cambiar ni crear restaurantes', () => {
     expect((await cambiar(c, 1)).status).toBe(403);
     const anon = await iniciarSesion(env.app, 'nadie@x.cl', 'mala-clave-123');
     expect((await cambiar(anon, 1)).status).toBe(401);
+  });
+});
+
+describe('Super admin: la URL publica del restaurante nuevo es su nombre (slug)', () => {
+  test('un restaurante nuevo se abre por su slug y un nombre repetido (mismo slug) se rechaza con 409', async () => {
+    const s = await superAdmin();
+    const creado = await nuevoRest(s, { ...REST, nombre: 'QA Resto Único', rut: '76111222-3' });
+    expect(creado.status).toBe(201);
+    expect((await request(env.app).get('/api/restaurantes/qa-resto-unico')).status).toBe(200);
+    // Distinto texto, mismo slug ("QA RESTO UNICO!" -> qa-resto-unico): la URL tiene que ser unica.
+    const repetido = await nuevoRest(s, { ...REST, nombre: 'QA RESTO UNICO!', rut: '76333444-5' });
+    expect(repetido.status).toBe(409);
+    expect(repetido.body.codigo).toBe('nombre_duplicado');
+    // El panel entrega el slug del restaurante que se administra.
+    expect((await s.agente.get('/api/admin')).body.restaurante.slug).toBe('qa-resto-unico');
+  });
+
+  test('un nombre sin letras ni numeros no da un slug valido y se rechaza con 400', async () => {
+    const s = await superAdmin();
+    const r = await nuevoRest(s, { ...REST, nombre: '!!!', rut: '76555666-7' });
+    expect(r.status).toBe(400);
   });
 });

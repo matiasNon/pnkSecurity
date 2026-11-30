@@ -39,4 +39,4 @@ bash infra/generar-certificado.sh "$IP"
 bash infra/cargar-certificado.sh
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
-echo "Listo: https://$IP/restaurantes/1  (certificado autofirmado: el navegador pedira aceptarlo)"
+echo "Listo: https://$IP/restaurantes/africa-restobar  (certificado autofirmado: el navegador pedira aceptarlo)"

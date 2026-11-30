@@ -1,17 +1,17 @@
-// Pagina del carrito (/restaurantes/:id/carrito): CRUD completo contra la API. Leer = GET, cambiar cantidad = PATCH
+// Pagina del carrito (/restaurantes/:slug/carrito): CRUD completo contra la API. Leer = GET, cambiar cantidad = PATCH
 // (botones - / +), eliminar = DELETE (agregar = POST, desde la carta).
 // Diseño moderno (carta-moderna.css + carrito-moderno.css): mismo encabezado y pie que la carta.
 (function () {
   'use strict';
-  const { el, agregar, vaciar, moneda, urlSegura, icono, pedir, cargarSesion, paginaError, ridDeUrl } = window.PNK;
-  const rid = ridDeUrl();
+  const { el, agregar, vaciar, moneda, urlSegura, icono, pedir, cargarSesion, paginaError, slugDeUrl } = window.PNK;
+  const slug = slugDeUrl();
 
   function encabezado(rest) {
     return el('header', { class: 'cm-header' }, el('div', { class: 'cm-contenedor cm-header-fila' },
-      el('a', { class: 'cm-logo', href: `/restaurantes/${rid}`, 'aria-label': `Inicio de ${rest.nombre}` },
+      el('a', { class: 'cm-logo', href: `/restaurantes/${slug}`, 'aria-label': `Inicio de ${rest.nombre}` },
         el('img', { src: '/img/logo.png', alt: 'PNK', width: '150', height: '42' })),
       el('div', { class: 'cm-header-acciones' },
-        el('a', { class: 'cm-btn cm-btn-claro volver', href: `/restaurantes/${rid}` },
+        el('a', { class: 'cm-btn cm-btn-claro volver', href: `/restaurantes/${slug}` },
           el('i', { class: 'ti-arrow-left', 'aria-hidden': 'true' }), ' Volver a la Carta'))));
   }
 
@@ -39,12 +39,12 @@
         el('div', { class: 'car-vacio' },
           el('i', { class: 'ti-shopping-cart car-vacio-icono', 'aria-hidden': 'true' }),
           el('p', { class: 'vacio', text: 'Tu carrito está vacío. Vuelve a la carta y elige tus productos.' }),
-          el('a', { class: 'cm-btn cm-btn-verde', href: `/restaurantes/${rid}`, text: 'Ver la carta' })))));
+          el('a', { class: 'cm-btn cm-btn-verde', href: `/restaurantes/${slug}`, text: 'Ver la carta' })))));
     }
     for (const p of items) {
       const cambiar = (delta) => async (e) => {
         e.preventDefault();
-        const r = await pedir('PATCH', `/api/restaurantes/${rid}/carrito/items/${p.posicion}`, { cantidad: p.cantidad + delta });
+        const r = await pedir('PATCH', `/api/restaurantes/${slug}/carrito/items/${p.posicion}`, { cantidad: p.cantidad + delta });
         if (r.status === 409) ui.aviso.textContent = 'El carrito alcanzó el máximo de 50 productos.';
         recargar(ui, r.status === 409);
       };
@@ -66,22 +66,22 @@
         precio,
         el('td', { class: 'car-accion' }, el('a', {
           class: 'elim car-eliminar', id: String(p.posicion), href: '#', role: 'button', 'aria-label': `Eliminar ${p.nombre}`,
-          onclick: async (e) => { e.preventDefault(); await pedir('DELETE', `/api/restaurantes/${rid}/carrito/items/${p.posicion}`); recargar(ui); },
+          onclick: async (e) => { e.preventDefault(); await pedir('DELETE', `/api/restaurantes/${slug}/carrito/items/${p.posicion}`); recargar(ui); },
         }, icono('basura')))));
     }
   }
 
   async function recargar(ui, mantenerAviso) {
     const aviso = ui.aviso.textContent;
-    const r = await pedir('GET', `/api/restaurantes/${rid}/carrito`);
+    const r = await pedir('GET', `/api/restaurantes/${slug}/carrito`);
     if (r.ok) filas(r.datos.items, ui);
     if (mantenerAviso) ui.aviso.textContent = aviso;
   }
 
   async function iniciar() {
-    if (rid === null) return paginaError('Restaurante no encontrado');
+    if (slug === null) return paginaError('Restaurante no encontrado');
     await cargarSesion(); // antes que los datos: asi hay una sola sesion (ver carta.js)
-    const r = await pedir('GET', `/api/restaurantes/${rid}/carrito`);
+    const r = await pedir('GET', `/api/restaurantes/${slug}/carrito`);
     if (r.status === 404) return paginaError('Restaurante no encontrado');
     if (!r.ok) return paginaError('Ha ocurrido un error. Intente nuevamente más tarde.');
     const rest = r.datos.restaurante;
@@ -98,7 +98,7 @@
     };
     ui.limpiar = el('a', {
       class: 'limpiar cm-btn car-btn-limpiar', href: '#', text: 'Eliminar Todo',
-      onclick: async (e) => { e.preventDefault(); await pedir('DELETE', `/api/restaurantes/${rid}/carrito`); recargar(ui); },
+      onclick: async (e) => { e.preventDefault(); await pedir('DELETE', `/api/restaurantes/${slug}/carrito`); recargar(ui); },
     });
 
     const titulo = el('section', { class: 'car-titulo' }, el('div', { class: 'cm-contenedor car-titulo-fila' },
@@ -123,7 +123,7 @@
       ui.listo,
       ui.aviso,
       el('div', { class: 'car-resumen-acciones' },
-        el('a', { class: 'cm-btn cm-btn-verde', href: `/restaurantes/${rid}`, text: 'Seguir eligiendo' }),
+        el('a', { class: 'cm-btn cm-btn-verde', href: `/restaurantes/${slug}`, text: 'Seguir eligiendo' }),
         ui.limpiar));
 
     agregar(vaciar(document.getElementById('app')), [

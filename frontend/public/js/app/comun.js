@@ -152,11 +152,12 @@
       el('a', { class: 'cm-btn cm-btn-verde', href: '/', text: 'Volver al inicio' })))]);
   }
 
-  // Id del restaurante desde la URL (/restaurantes/:id[/carrito]); el backend lo vuelve a validar.
-  function ridDeUrl() {
-    const m = /^\/restaurantes\/([0-9]{1,10})(\/|$)/.exec(location.pathname);
-    return m ? Number(m[1]) : null;
+  // Identificador del restaurante desde la URL (/restaurantes/:slug[/carrito]), p. ej. "africa-restobar". Es el nombre,
+  // no un numero (los ids numericos se pueden recorrer). El backend lo vuelve a validar con la misma expresion regular.
+  function slugDeUrl() {
+    const m = /^\/restaurantes\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/|$)/.exec(location.pathname);
+    return m && m[1].length <= 80 ? m[1] : null;
   }
 
-  global.PNK = { estado, pedir, cargarSesion, el, agregar, vaciar, conSaltos, moneda, urlSegura, icono, pie, paginaError, ridDeUrl };
+  global.PNK = { estado, pedir, cargarSesion, el, agregar, vaciar, conSaltos, moneda, urlSegura, icono, pie, paginaError, slugDeUrl };
 })(window);

@@ -1,17 +1,17 @@
-// Pagina de la carta (/restaurantes/:id): datos desde GET /api/restaurantes/:id y la sesion desde GET /api/sesion.
+// Pagina de la carta (/restaurantes/:slug): datos desde GET /api/restaurantes/:slug y la sesion desde GET /api/sesion.
 // Diseno moderno (nov-2026): encabezado fijo con carrito, hero con el plato destacado que rota solo, pestanas tipo
 // pildora y productos en tarjetas con foto. Se conserva toda la funcionalidad: login/logout, carrito, comentarios,
 // enlace al panel (CRUD) para administradores.
 // Seguridad: todo dato de la API se inserta como texto (el() usa textContent/setAttribute); nunca innerHTML.
 (function () {
   'use strict';
-  const { el, agregar, vaciar, conSaltos, moneda, urlSegura, icono, pedir, cargarSesion, estado, paginaError, ridDeUrl } = window.PNK;
+  const { el, agregar, vaciar, conSaltos, moneda, urlSegura, icono, pedir, cargarSesion, estado, paginaError, slugDeUrl } = window.PNK;
   const FOTO_PRODUCTO = '/imagenes/producto.jpg';
   const ROTACION_MS = 6000;
   const BANNERS = ['principales', 'entradas', 'pizzas', 'bebidas', 'postres', 'vinos', 'helados', 'dulces'];
   const sinMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const rid = ridDeUrl();
+  const slug = slugDeUrl();
   let contadorCarrito = null;
 
   // ---------- Encabezado fijo: logo, sesion y carrito ----------
@@ -61,18 +61,18 @@
   function encabezado(r) {
     contadorCarrito = el('span', { class: 'cm-contador', 'aria-label': 'productos en el carrito', text: '0' });
     return el('header', { class: 'cm-header' }, el('div', { class: 'cm-contenedor cm-header-fila' },
-      el('a', { class: 'cm-logo', href: `/restaurantes/${r.id}`, 'aria-label': `Inicio de ${r.nombre}` },
+      el('a', { class: 'cm-logo', href: `/restaurantes/${r.slug}`, 'aria-label': `Inicio de ${r.nombre}` },
         el('img', { src: '/img/logo.png', alt: 'PNK', width: '150', height: '42' })),
       el('div', { class: 'cm-header-acciones' },
         el('a', { class: 'cm-btn cm-btn-texto cm-enlace-restaurantes', href: '/restaurantes', title: 'Cambiar de restaurante' },
           el('i', { class: 'ti-exchange-vertical', 'aria-hidden': 'true' }), ' Restaurantes'),
         zonaSesion(),
-        el('a', { class: 'cm-btn cm-btn-carrito', href: `/restaurantes/${r.id}/carrito` },
+        el('a', { class: 'cm-btn cm-btn-carrito', href: `/restaurantes/${r.slug}/carrito` },
           icono('carrito'), el('span', { class: 'cm-carrito-texto', text: 'Productos Seleccionados' }), contadorCarrito))));
   }
 
   async function actualizarContador(animar) {
-    const r = await pedir('GET', `/api/restaurantes/${rid}/carrito`);
+    const r = await pedir('GET', `/api/restaurantes/${slug}/carrito`);
     if (!r.ok || !contadorCarrito) return;
     contadorCarrito.textContent = String(r.datos.items.reduce((s, p) => s + (p.cantidad || 1), 0));
     if (animar && !sinMovimiento) {
@@ -254,7 +254,7 @@
         el('button', { type: 'submit', class: 'cm-btn cm-btn-verde', text: 'Comentar' }));
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const r = await pedir('POST', `/api/restaurantes/${rid}/comentarios`, { comentario: texto.value });
+        const r = await pedir('POST', `/api/restaurantes/${slug}/comentarios`, { comentario: texto.value });
         aviso.hidden = false;
         if (r.ok) {
           aviso.className = 'alert alert-success';
@@ -285,7 +285,7 @@
 
   // ---------- Carrito ----------
   async function agregarAlCarrito(id) {
-    const r = await pedir('POST', `/api/restaurantes/${rid}/carrito/items`, { iditems: id });
+    const r = await pedir('POST', `/api/restaurantes/${slug}/carrito/items`, { iditems: id });
     const texto = document.getElementById('modal-texto');
     texto.textContent = r.ok ? 'El producto seleccionado, ha sido agregado sin problemas!!!'
       : (r.datos.error || 'No se pudo agregar el producto.');
@@ -294,11 +294,11 @@
   }
 
   async function iniciar() {
-    if (rid === null) return paginaError('Restaurante no encontrado');
+    if (slug === null) return paginaError('Restaurante no encontrado');
     // Primero la sesion (crea la cookie) y despues los datos: en paralelo, sin cookie, nacerian dos sesiones distintas
     // y el token CSRF quedaria de la que no se guardo (el primer login responderia 403).
     await cargarSesion();
-    const carta = await pedir('GET', `/api/restaurantes/${rid}`);
+    const carta = await pedir('GET', `/api/restaurantes/${slug}`);
     if (carta.status === 404) return paginaError('Restaurante no encontrado');
     if (!carta.ok) return paginaError('Ha ocurrido un error. Intente nuevamente más tarde.');
     const d = carta.datos;

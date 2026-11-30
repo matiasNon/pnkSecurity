@@ -3,6 +3,7 @@
 // Solo entrega datos (JSON): el frontend arma la pagina y escapa todo lo que muestra (textContent, nunca innerHTML).
 
 const { rutaFoto, entero } = require('../utils/validar');
+const { slugDe, esSlugValido } = require('../utils/slug');
 const { logSeguridad } = require('../services/logSeguridad');
 
 // Maximo de UNIDADES en el carrito (suma de cantidades): limita el tamano de la sesion (ASVS v5 V2.4 anti-automatizacion).
@@ -23,14 +24,16 @@ function guardarCarrito(req, rid, carrito) {
 }
 
 module.exports = (modelos) => {
-  // Valida :id y carga el restaurante. Un id invalido o inexistente responde 404 sin revelar nada mas.
+  // Valida :slug (nombre del restaurante en la URL, regex estricta) y carga el restaurante. Un slug invalido o inexistente
+  // responde 404 sin revelar nada mas; el id numerico de la base de datos nunca se acepta en la URL.
   async function cargarRestaurante(req, res, next) {
     try {
-      const rid = entero(req.params.id);
-      const restaurante = rid === null ? null : await modelos.restaurante.obtener(rid);
+      const slug = req.params.slug;
+      const restaurante = esSlugValido(slug) ? await modelos.restaurante.porSlug(slug) : null;
       if (!restaurante) {
         return res.status(404).json({ error: 'Restaurante no encontrado', codigo: 'no_encontrado' });
       }
+      const rid = restaurante.id;
       req.rid = rid;
       req.restaurante = restaurante;
       return next();
@@ -41,7 +44,7 @@ module.exports = (modelos) => {
 
   // Solo los campos publicos, con la URL de la foto ya validada (o null).
   const restaurantePublico = (r) => ({
-    id: r.id,
+    slug: slugDe(r.nombre),
     nombre: r.nombre,
     calle: r.calle,
     numero: r.numero,
@@ -57,7 +60,7 @@ module.exports = (modelos) => {
       const filas = await modelos.restaurante.listar();
       res.json({
         restaurantes: filas.map((r) => ({
-          id: r.id,
+          slug: slugDe(r.nombre),
           nombre: r.nombre,
           calle: r.calle,
           numero: r.numero,

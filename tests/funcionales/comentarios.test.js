@@ -4,7 +4,7 @@
 // (JSON con nosniff) y nunca como HTML. La prueba visual del XSS esta en tests/e2e (navegador real).
 
 const request = require('supertest');
-const { crearEntorno, tokenDe, iniciarSesion, limpiarIntentos } = require('../ayuda');
+const { crearEntorno, tokenDe, iniciarSesion, limpiarIntentos, slugRest } = require('../ayuda');
 
 let env;
 beforeAll(() => { env = crearEntorno(); });
@@ -16,7 +16,7 @@ afterAll(async () => {
 beforeEach(async () => { await limpiarIntentos(env.pool); });
 
 const comentar = (agente, csrf, texto, rid = 1, extra = {}) =>
-  agente.post(`/api/restaurantes/${rid}/comentarios`).set('X-CSRF-Token', csrf).send({ comentario: texto, ...extra });
+  agente.post(`/api/restaurantes/${slugRest(rid)}/comentarios`).set('X-CSRF-Token', csrf).send({ comentario: texto, ...extra });
 const textos = (res) => res.body.comentarios.map((c) => c.comentario);
 
 describe('RF-05 Publicar comentarios', () => {
@@ -25,7 +25,7 @@ describe('RF-05 Publicar comentarios', () => {
     const r = await comentar(agente, csrf, 'Excelente atencion QA-001');
     expect(r.status).toBe(201);
     expect(r.body.comentario).toEqual({ usuario: 'Alondra', comentario: 'Excelente atencion QA-001' });
-    const carta = await agente.get('/api/restaurantes/1');
+    const carta = await agente.get('/api/restaurantes/africa-restobar');
     expect(textos(carta)).toContain('Excelente atencion QA-001');
   });
 
@@ -39,15 +39,15 @@ describe('RF-05 Publicar comentarios', () => {
   test('los saltos de linea se conservan en el dato (el frontend los muestra como <br>)', async () => {
     const { agente, csrf } = await iniciarSesion(env.app, 'alondra@gmail.com', 'alondra01');
     await comentar(agente, csrf, 'linea uno QA-003\nlinea dos');
-    const carta = await agente.get('/api/restaurantes/1');
+    const carta = await agente.get('/api/restaurantes/africa-restobar');
     expect(textos(carta)).toContain('linea uno QA-003\nlinea dos');
   });
 
   test('los comentarios son del restaurante donde se publican', async () => {
     const { agente, csrf } = await iniciarSesion(env.app, 'alondra@gmail.com', 'alondra01');
     await comentar(agente, csrf, 'Solo en la bahia QA-004', 2);
-    const uno = await request(env.app).get('/api/restaurantes/1');
-    const dos = await request(env.app).get('/api/restaurantes/2');
+    const uno = await request(env.app).get('/api/restaurantes/africa-restobar');
+    const dos = await request(env.app).get('/api/restaurantes/restaurant-la-bahia');
     expect(textos(uno)).not.toContain('Solo en la bahia QA-004');
     expect(textos(dos)).toContain('Solo en la bahia QA-004');
   });
@@ -63,7 +63,7 @@ describe('ASVS V1.2 XSS: el contenido se entrega como dato, nunca como HTML', ()
     await limpiarIntentos(env.pool);
     const { agente, csrf } = await iniciarSesion(env.app, 'alondra@gmail.com', 'alondra01');
     await comentar(agente, csrf, carga);
-    const carta = await agente.get('/api/restaurantes/1');
+    const carta = await agente.get('/api/restaurantes/africa-restobar');
     // Respuesta JSON con nosniff: el navegador no la interpreta como HTML aunque se abra directo.
     expect(carta.headers['content-type']).toMatch(/^application\/json/);
     expect(carta.headers['x-content-type-options']).toBe('nosniff');
@@ -144,7 +144,7 @@ describe('ASVS V8 / V3.5 Autorizacion y CSRF', () => {
 
   test('sin token CSRF no se publica (403 codigo "csrf")', async () => {
     const { agente } = await iniciarSesion(env.app, 'alondra@gmail.com', 'alondra01');
-    const r = await agente.post('/api/restaurantes/1/comentarios').send({ comentario: 'sin token QA-010' });
+    const r = await agente.post('/api/restaurantes/africa-restobar/comentarios').send({ comentario: 'sin token QA-010' });
     expect(r.status).toBe(403);
     expect(r.body.codigo).toBe('csrf');
     const f = await env.pool.query("SELECT 1 FROM comentarios WHERE comentario = 'sin token QA-010'");

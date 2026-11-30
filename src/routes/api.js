@@ -14,18 +14,18 @@ function rutasPublicas({ carta, comentario, auth, cuenta }) {
   router.post('/logout', validarCsrf('logout_csrf_invalido'), auth.logout);
 
   router.get('/restaurantes', carta.listarRestaurantes);
-  router.get('/restaurantes/:id', carta.cargarRestaurante, carta.mostrarCarta);
-  router.get('/restaurantes/:id/carrito', carta.cargarRestaurante, carta.mostrarCarrito);
+  router.get('/restaurantes/:slug', carta.cargarRestaurante, carta.mostrarCarta);
+  router.get('/restaurantes/:slug/carrito', carta.cargarRestaurante, carta.mostrarCarrito);
 
   const csrfCarrito = validarCsrf('carrito_csrf_invalido');
-  router.post('/restaurantes/:id/carrito/items', carta.cargarRestaurante,
+  router.post('/restaurantes/:slug/carrito/items', carta.cargarRestaurante,
     carta.soloJson('carrito_tipo_contenido_rechazado'), csrfCarrito, carta.agregarItem);
-  router.patch('/restaurantes/:id/carrito/items/:pos', carta.cargarRestaurante,
+  router.patch('/restaurantes/:slug/carrito/items/:pos', carta.cargarRestaurante,
     carta.soloJson('carrito_tipo_contenido_rechazado'), csrfCarrito, carta.cambiarCantidad);
-  router.delete('/restaurantes/:id/carrito/items/:pos', carta.cargarRestaurante, csrfCarrito, carta.eliminarItem);
-  router.delete('/restaurantes/:id/carrito', carta.cargarRestaurante, csrfCarrito, carta.vaciarCarrito);
+  router.delete('/restaurantes/:slug/carrito/items/:pos', carta.cargarRestaurante, csrfCarrito, carta.eliminarItem);
+  router.delete('/restaurantes/:slug/carrito', carta.cargarRestaurante, csrfCarrito, carta.vaciarCarrito);
 
-  router.post('/restaurantes/:id/comentarios', carta.cargarRestaurante,
+  router.post('/restaurantes/:slug/comentarios', carta.cargarRestaurante,
     carta.soloJson('comentario_tipo_contenido_rechazado'), validarCsrf('comentario_csrf_invalido'), comentario);
 
   // Derechos del titular sobre su propia cuenta (acceso/portabilidad, rectificacion, supresion).

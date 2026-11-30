@@ -1,5 +1,7 @@
 'use strict';
 
+const { slugDe } = require('../utils/slug');
+
 module.exports = (pool) => ({
   // Datos publicos de un restaurante (con su direccion) o null si no existe / esta eliminado.
   async obtener(id) {
@@ -12,6 +14,20 @@ module.exports = (pool) => ({
       [id]
     );
     return r.rows[0] || null;
+  },
+
+  // Busca un restaurante por su slug (nombre en la URL). El slug se calcula a partir del nombre, no es una columna:
+  // asi no cambia el esquema de la base ya desplegada. Son pocos restaurantes, y la consulta usa solo el id.
+  async porSlug(slug) {
+    const r = await pool.query('SELECT id, nombre FROM restaurantes WHERE eliminado_en IS NULL ORDER BY id');
+    const fila = r.rows.find((x) => slugDe(x.nombre) === slug);
+    return fila ? this.obtener(fila.id) : null;
+  },
+
+  // true si ya existe otro restaurante cuyo nombre da el mismo slug (la URL tiene que ser unica).
+  async slugOcupado(slug) {
+    const r = await pool.query('SELECT nombre FROM restaurantes WHERE eliminado_en IS NULL');
+    return r.rows.some((x) => slugDe(x.nombre) === slug);
   },
 
   // Listado publico (solo lectura) para la pagina de seleccion de restaurante, con el numero de cartas visibles.

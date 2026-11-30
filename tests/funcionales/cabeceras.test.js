@@ -19,7 +19,7 @@ afterAll(async () => { await env.pool.end(); });
 
 describe('Cabeceras HTTP de seguridad del backend', () => {
   let res;
-  beforeAll(async () => { res = await request(env.app).get('/api/restaurantes/1'); });
+  beforeAll(async () => { res = await request(env.app).get('/api/restaurantes/africa-restobar'); });
 
   test('CSP de API: no permite cargar nada (default-src none) ni ser enmarcada', () => {
     const csp = res.headers['content-security-policy'];
@@ -43,7 +43,7 @@ describe('Cabeceras HTTP de seguridad del backend', () => {
   });
 
   test('sin CORS: la API no autoriza otros origenes', async () => {
-    const r = await request(env.app).get('/api/restaurantes/1').set('Origin', 'https://malo.example');
+    const r = await request(env.app).get('/api/restaurantes/africa-restobar').set('Origin', 'https://malo.example');
     expect(r.headers['access-control-allow-origin']).toBeUndefined();
     expect(r.headers['access-control-allow-credentials']).toBeUndefined();
   });
@@ -122,9 +122,9 @@ describe('Redireccion a HTTPS (FORCE_HTTPS)', () => {
   afterAll(async () => { await prod.pool.end(); });
 
   test('GET por HTTP se redirige (301) al host de la configuracion, nunca al Host del cliente', async () => {
-    const res = await request(prod.app).get('/api/restaurantes/1').set('Host', 'malo.example').set('X-Forwarded-Proto', 'http');
+    const res = await request(prod.app).get('/api/restaurantes/africa-restobar').set('Host', 'malo.example').set('X-Forwarded-Proto', 'http');
     expect(res.status).toBe(301);
-    expect(res.headers.location).toBe('https://carta.ejemplo.cl/api/restaurantes/1');
+    expect(res.headers.location).toBe('https://carta.ejemplo.cl/api/restaurantes/africa-restobar');
   });
 
   test('POST por HTTP se rechaza (403) porque ya viajo en claro', async () => {

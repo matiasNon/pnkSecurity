@@ -3,13 +3,13 @@
 // El backend entrega JSON; el formato de moneda y el armado de la pagina los prueba Playwright en el frontend.
 
 const request = require('supertest');
-const { crearEntorno } = require('../ayuda');
+const { crearEntorno, slugRest } = require('../ayuda');
 
 let env;
 beforeAll(() => { env = crearEntorno(); });
 afterAll(async () => { await env.pool.end(); });
 
-const carta = (rid) => request(env.app).get(`/api/restaurantes/${rid}`);
+const carta = (rid) => request(env.app).get(`/api/restaurantes/${slugRest(rid)}`);
 const nombresDe = (body) => [
   ...body.destacados.map((d) => d.nombre),
   ...body.cartas.flatMap((c) => c.categorias.flatMap((k) => k.items.map((i) => i.nombre))),
@@ -24,7 +24,7 @@ describe('RF-01 Carta publica del restaurante', () => {
     expect(res.headers['content-type']).toMatch(/application\/json/);
     const { restaurante, destacados, cartas } = res.body;
     expect(restaurante).toMatchObject({
-      id: 1, nombre: 'Afríca Restobar', calle: 'Avenida Argentina', numero: '951', comuna: 'La Serena',
+      slug: 'africa-restobar', nombre: 'Afríca Restobar', calle: 'Avenida Argentina', numero: '951', comuna: 'La Serena',
       fono: '22334455', email: 'mail@correo.cl',
     });
     expect(destacados.length).toBeGreaterThan(0);
@@ -43,7 +43,7 @@ describe('RF-01 Carta publica del restaurante', () => {
 
   test('solo se exponen campos publicos (sin ids internos de BD ni datos de auditoria)', async () => {
     const res = await carta(1);
-    expect(Object.keys(res.body.restaurante).sort()).toEqual(['calle', 'comuna', 'email', 'fono', 'foto', 'id', 'nombre', 'numero']);
+    expect(Object.keys(res.body.restaurante).sort()).toEqual(['calle', 'comuna', 'email', 'fono', 'foto', 'nombre', 'numero', 'slug']);
     expect(res.text).not.toMatch(/eliminado_en|restaurante_id|password|hash/);
   });
 
@@ -139,7 +139,10 @@ describe('Salud del servicio', () => {
   test.each([['/health'], ['/api/health']])('GET %s responde 200 {estado: ok} sin sesion', async (ruta) => {
     const res = await request(env.app).get(ruta);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ estado: 'ok', servicio: 'backend' });
+    expect(res.body).toMatchObject({ estado: 'ok', servicio: 'backend' });
+    // Informa el ambiente y la version (commit) desplegados, sin datos sensibles.
+    expect(res.body.ambiente).toBe('qa');
+    expect(res.body.version).toMatch(/^[A-Za-z0-9._-]{1,40}$/);
     expect(res.headers['set-cookie']).toBeUndefined();
   });
 
@@ -152,17 +155,49 @@ describe('Salud del servicio', () => {
   });
 });
 
+describe('El restaurante se identifica por su nombre en la URL (slug), nunca por el id numerico', () => {
+  const get = (ruta) => request(env.app).get(ruta);
+
+  test('el slug (nombre sin acentos ni mayusculas) abre la carta', async () => {
+    expect((await get('/api/restaurantes/africa-restobar')).status).toBe(200);
+    expect((await get('/api/restaurantes/restaurant-la-bahia')).status).toBe(200);
+  });
+
+  test.each([['1'], ['2'], ['7']])('el id numerico /%s ya no abre nada (404): no se puede recorrer cambiando el numero', async (n) => {
+    const res = await get(`/api/restaurantes/${n}`);
+    expect(res.status).toBe(404);
+    expect(res.body.codigo).toBe('no_encontrado');
+    expect((await get(`/api/restaurantes/${n}/carrito`)).status).toBe(404);
+  });
+
+  test.each([
+    ['AFRICA-RESTOBAR'], ['Africa-Restobar'], ['africa--restobar'], ['-africa'], ['africa-'], ['africa_restobar'],
+    ['africa%20restobar'], ['%C3%81frica'], ['africa-restobar%00'], ['..%2Fadmin'], ['africa-restobar%27'], ['a'.repeat(81)],
+  ])('el slug mal formado %s se rechaza con 404 (regex estricta, sin llegar a la base)', async (valor) => {
+    const res = await get(`/api/restaurantes/${valor}`);
+    expect(res.status).toBe(404);
+    expect(res.text).not.toMatch(/syntax error|pg_|postgres|stack|at .*\.js/i);
+  });
+
+  test('el modelo sabe si un slug ya esta ocupado (la URL tiene que ser unica)', async () => {
+    const modelo = require('../../src/models/restaurante')(env.pool);
+    expect(await modelo.slugOcupado('africa-restobar')).toBe(true);
+    expect(await modelo.slugOcupado('no-existe-este-local')).toBe(false);
+  });
+});
+
 describe('Listado publico de restaurantes (pagina de seleccion)', () => {
   test('GET /api/restaurantes entrega los restaurantes con direccion y numero de cartas, sin datos de contacto', async () => {
     const res = await request(env.app).get('/api/restaurantes');
     expect(res.status).toBe(200);
     const { restaurantes } = res.body;
     expect(restaurantes.length).toBeGreaterThanOrEqual(2);
-    expect(restaurantes.map((r) => r.id)).toEqual([...restaurantes.map((r) => r.id)].sort((a, b) => a - b));
-    const r1 = restaurantes.find((r) => r.id === 1);
+    const r1 = restaurantes.find((r) => r.slug === 'africa-restobar');
     expect(r1).toMatchObject({ nombre: 'Afríca Restobar', comuna: 'La Serena' });
     expect(r1.cartas).toBeGreaterThan(0);
     for (const r of restaurantes) {
+      expect(r).not.toHaveProperty('id'); // el id numerico no sale a la web: la URL usa el nombre (slug)
+      expect(r.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
       expect(r).not.toHaveProperty('fono');
       expect(r).not.toHaveProperty('email');
     }

@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const request = require('supertest');
-const { crearEntorno, iniciarSesion, limpiarIntentos, UPLOAD_DIR } = require('../ayuda');
+const { crearEntorno, iniciarSesion, limpiarIntentos, UPLOAD_DIR, slugRest } = require('../ayuda');
 
 let env;
 beforeAll(() => { env = crearEntorno(); });
@@ -36,7 +36,7 @@ const crear = (s, recurso, campos, foto) => enviar(s, 'post', `/${recurso}`, cam
 const actualizar = (s, recurso, id, campos, foto) => enviar(s, 'put', `/${recurso}/${id}`, campos, foto);
 const eliminar = (s, recurso, id) => s.agente.delete(`/api/admin/${recurso}/${id}`).set('X-CSRF-Token', s.csrf);
 
-const cartaPublica = async (rid = 1) => (await request(env.app).get(`/api/restaurantes/${rid}`)).body;
+const cartaPublica = async (rid = 1) => (await request(env.app).get(`/api/restaurantes/${slugRest(rid)}`)).body;
 const nombresPublicos = (b) => [
   ...b.cartas.map((c) => c.nombre),
   ...b.cartas.flatMap((c) => c.categorias.flatMap((k) => k.items.map((i) => i.nombre))),
@@ -61,7 +61,7 @@ describe('Control de acceso al panel', () => {
     const { agente } = await adminUno();
     const r = await agente.get('/api/admin');
     expect(r.status).toBe(200);
-    expect(r.body.restaurante).toEqual({ id: 1, nombre: 'Afríca Restobar' });
+    expect(r.body.restaurante).toEqual({ id: 1, nombre: 'Afríca Restobar', slug: 'africa-restobar' });
     expect(r.body.usuario.rol).toBe('admin');
     expect(r.body.totales.cartas).toBeGreaterThan(0);
   });

@@ -99,7 +99,7 @@ REGION=$REGION
 RAMA=$RAMA
 ALB_DNS=$DNS
 PUBLIC_HOST=${DOMINIO:-$DNS}
-URL=https://${DOMINIO:-$DNS}/restaurantes/1
+URL=https://${DOMINIO:-$DNS}/restaurantes/africa-restobar
 ASG_FRONTEND=$(salida AsgFrontendNombre)
 ASG_BACKEND=$(salida AsgBackendNombre)
 TG_FRONTEND=$TG_FRONT
@@ -120,10 +120,10 @@ done
 # Comprobacion de punta a punta a traves del ALB (-k: el certificado es autofirmado hasta Cloudflare).
 verificar() { printf '  %-28s ' "$1"; curl -sk -o /dev/null -m 10 -w '%{http_code}\n' "https://$DNS$1"; }
 echo "Enrutamiento del ALB:"
-verificar /restaurantes/1        # frontend (HTML)
+verificar /restaurantes/africa-restobar        # frontend (HTML)
 verificar /api/health            # backend + RDS
-verificar /api/restaurantes/1    # backend (JSON)
-printf '  %-28s ' "http:// -> https://"; curl -s -o /dev/null -m 10 -w '%{http_code} %{redirect_url}\n' "http://$DNS/restaurantes/1"
+verificar /api/restaurantes/africa-restobar    # backend (JSON)
+printf '  %-28s ' "http:// -> https://"; curl -s -o /dev/null -m 10 -w '%{http_code} %{redirect_url}\n' "http://$DNS/restaurantes/africa-restobar"
 
 ADMIN=$(aws secretsmanager get-secret-value --secret-id "$(salida SecretoAdminArn)" --query SecretString --output text \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["password"])')

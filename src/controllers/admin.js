@@ -6,6 +6,7 @@
 const { entero, rutaFoto } = require('../utils/validar');
 const { esquemaCarta, esquemaCategoria, esquemaItem, esquemaRestaurante, validar } = require('../utils/formularios');
 const { logSeguridad, logError } = require('../services/logSeguridad');
+const { slugDe } = require('../utils/slug');
 
 const MENSAJES = {
   creado: 'Registro creado.',
@@ -138,9 +139,9 @@ module.exports = (modelos, subidas) => {
       const superadmin = Boolean(req.usuario.superadmin);
       res.json({
         usuario: { nombre: req.usuario.nombre, rol: req.usuario.rol, superadmin },
-        restaurante: { id: restaurante.id, nombre: restaurante.nombre },
+        restaurante: { id: restaurante.id, nombre: restaurante.nombre, slug: slugDe(restaurante.nombre) },
         // Solo el super admin recibe la lista para cambiar de restaurante.
-        restaurantes: superadmin ? (await modelos.restaurante.listar()).map((r) => ({ id: r.id, nombre: r.nombre })) : undefined,
+        restaurantes: superadmin ? (await modelos.restaurante.listar()).map((r) => ({ id: r.id, nombre: r.nombre, slug: slugDe(r.nombre) })) : undefined,
         totales: { cartas: cartas.length, categorias: categorias.length, productos: items.length },
       });
     } catch (e) { next(e); }
@@ -162,6 +163,14 @@ module.exports = (modelos, subidas) => {
     try {
       const { datos, errores } = validar(esquemaRestaurante, req.body);
       if (errores) return res.status(400).json({ error: 'Revise los campos marcados', codigo: 'validacion', errores });
+      // La URL publica sale del nombre: debe dar un identificador valido y que no use otro restaurante.
+      const slug = slugDe(datos.nombre);
+      if (!slug) {
+        return res.status(400).json({ error: 'Revise los campos marcados', codigo: 'validacion', errores: { nombre: 'El nombre debe tener letras o numeros' } });
+      }
+      if (await modelos.restaurante.slugOcupado(slug)) {
+        return res.status(409).json({ error: 'Ya existe un restaurante con ese nombre', codigo: 'nombre_duplicado', errores: { nombre: 'Ya existe un restaurante con ese nombre' } });
+      }
       const id = await modelos.restaurante.crear({ ...datos, region: 'Coquimbo' });
       req.session.restauranteAdmin = id;
       logSeguridad('ADMIN', 'restaurante_creado', { uid: req.usuario.id, id }, req);

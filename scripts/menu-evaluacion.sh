@@ -173,7 +173,7 @@ opcion_solo_desplegar() {
 
 opcion_abrir() {
   paso "Abriendo las paginas de la evaluacion"
-  abrir "https://carta.academiafightclub.cl/restaurantes/1"
+  abrir "https://carta.academiafightclub.cl/restaurantes/africa-restobar"
   abrir "$J/job/carta-digital/job/produccion/"
   abrir "https://us-east-1.console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks"
   abrir "https://dash.cloudflare.com/6a5935dfb1f5d636c613b12ecc96bbb1/academiafightclub.cl/dns/records"
