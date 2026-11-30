@@ -1,0 +1,114 @@
+# Guía reproducible: desplegar la carta digital desde cero
+
+Pensada para que **cualquier persona, sin conocer el proyecto**, pueda crear el ambiente en AWS, correr la pipeline de Jenkins y comprobar que funciona.
+Todos los pasos usan comandos del repositorio. No hay nada oculto: las claves se generan en AWS y no están en el código.
+
+## 1. Qué es y cómo se compone
+
+| Pieza | Tecnología | Dónde vive |
+|---|---|---|
+| Frontend | HTML + JavaScript propio servido por nginx (contenedor aparte) | `frontend/`, 2 instancias en un Auto Scaling Group |
+| Backend (API) | Node.js 24 + Express (contenedor aparte) | `src/`, 2 instancias en otro Auto Scaling Group |
+| Base de datos | PostgreSQL 17 en **Amazon RDS** (privada, fuera de las instancias) | stack `carta-digital-datos` |
+| Fotos | EFS compartido | stack `carta-digital-datos` |
+| Claves | AWS Secrets Manager (BD, sesión, admins) | stack `carta-digital-datos` |
+| Balanceador | Application Load Balancer (`/api` y `/uploads` → backend; el resto → frontend) | stack `carta-digital` |
+| Dominio y HTTPS | Cloudflare (CNAME al balanceador, modo Full) | paso manual, sección 5 |
+| CI/CD | Jenkins en Docker (pipeline multibranch) | `Jenkinsfile`, `jenkins/`, `docker-compose.jenkins.yml` |
+
+La base de datos está en un stack **aparte** de la aplicación: borrar y volver a desplegar la aplicación **no pierde los datos**.
+
+## 2. Prerrequisitos
+
+| Qué | Para qué | Cómo comprobarlo |
+|---|---|---|
+| Cuenta de AWS (laboratorio de AWS Academy) en `us-east-1` | alojar el ambiente | iniciar el laboratorio y abrir la consola |
+| Credenciales del laboratorio (*AWS Details → AWS CLI → Show*) | que Jenkins y los scripts operen en AWS | `aws sts get-caller-identity` |
+| AWS CloudShell (o un equipo con AWS CLI v2, `bash`, `curl`, `git`, `openssl`, `python3`) | correr los scripts de infraestructura | `aws --version` |
+| Docker Desktop (o Docker Engine) | correr Jenkins y las pruebas | `docker info` |
+| Cuenta de Cloudflare con un dominio | HTTPS y DNS | sección 5 |
+| Repositorio `https://github.com/matiasNon/pnkSecurity` (ramas `qa` y `produccion`) | código que se despliega | `git ls-remote origin` |
+
+**Recursos de AWS que deben existir antes de ejecutar el script de despliegue versionado (`despliegue.sh`):** el stack de datos `carta-digital-datos`
+(RDS, EFS, secretos) y el stack `carta-digital` (balanceador, 2 Auto Scaling Groups). Los crea `desplegar.sh` una sola vez (sección 3). Si falta alguno,
+`despliegue.sh` termina con **código 2** y dice cuál.
+
+## 3. Crear el ambiente en AWS (un solo comando)
+
+En **AWS CloudShell** (región `us-east-1`):
+
+```bash
+git clone --branch produccion https://github.com/matiasNon/pnkSecurity.git
+cd pnkSecurity
+bash infra/aws/desplegar.sh
+```
+
+- La **primera vez** crea la base de datos (≈ 8 min) y la aplicación (≈ 7 min). Si el stack de datos ya existe, lo reutiliza con sus datos y tarda ≈ 9 min.
+- Al final imprime la **URL**, el **balanceador** (destino del CNAME), la **base de datos** y los usuarios `admin@gmail.com` y `admin.bahia@gmail.com`
+  con sus claves (también quedan en Secrets Manager, secretos `SecretoAdmin…`). Anótalas: no se muestran otra vez.
+- Verifica solo que respondan `/restaurantes/africa-restobar`, `/api/health` y `/api/restaurantes/africa-restobar`, y que HTTP redirija a HTTPS (301).
+
+## 4. Borrar y volver a desplegar (prueba de recuperación)
+
+```bash
+bash infra/aws/destruir.sh      # pide escribir BORRAR; borra SOLO la aplicación (balanceador, instancias, Auto Scaling)
+bash infra/aws/desplegar.sh     # la recrea; reutiliza la base de datos
+```
+
+`destruir.sh` **nunca** toca la base de datos, el EFS ni las claves, y se niega a borrar un stack de la versión antigua (que traía la BD adentro).
+El balanceador nuevo tiene otro nombre DNS: hay que actualizar el CNAME de Cloudflare (sección 5). Los datos siguen ahí.
+
+## 5. Cloudflare (paso manual)
+
+1. Cloudflare → el dominio → **DNS → Records**: registro `CNAME`, nombre `carta`, destino = DNS del balanceador (línea «Balanceador» al final de `desplegar.sh`, o `ALB_DNS` en `infra/aws/salida.env`), **Proxied** (nube naranja).
+2. **SSL/TLS → Overview → Full** (el balanceador usa un certificado autofirmado: con «Full (strict)» daría error 526).
+3. **SSL/TLS → Edge Certificates → Always Use HTTPS: ON**.
+4. Comprobar: `https://carta.<dominio>/restaurantes`. Todo el tráfico entra por Cloudflare; no se usa la IP.
+
+Detalle y capturas: `docs/CLOUDFLARE.md`.
+
+## 6. Levantar Jenkins y desplegar por pipeline
+
+```bash
+docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build    # http://localhost:8081, usuario admin
+bash scripts/jenkins-aws.sh        # guarda las credenciales de AWS (portapapeles), comprueba el stack y lanza la rama produccion
+```
+
+1. Copiar al portapapeles el bloque `[default]` de AWS Academy → AWS Details → AWS CLI.
+2. La pipeline corre sola: lint y SAST → pruebas funcionales y e2e → filtro de seguridad (Gitleaks, npm audit + OSV, librerías deprecadas, Dependency-Check, Trivy, ZAP).
+3. Si todo pasa, **se detiene y espera la aprobación de un integrante** (Jenkins → build → *Aprobar y desplegar*).
+4. Aprobado, ejecuta `infra/aws/despliegue.sh produccion produccion`: reemplaza las instancias de a una y verifica que el servicio esté activo y corra el commit del build.
+5. Resultado en Jenkins: *Stage View* (etapas), informes en *Artefactos* del build (`reports/`).
+
+Las cuentas de Jenkins y cómo se guardan las credenciales de AWS: `docs/JENKINS.md`.
+
+## 7. Verificar que funciona (demostraciones)
+
+| Qué demostrar | Cómo |
+|---|---|
+| Qué versión llegó al ambiente | `curl -s https://carta.<dominio>/api/health` → `"version":"<commit>"` y `"ambiente":"prod"`; debe coincidir con `git rev-parse --short origin/produccion` |
+| La URL usa el nombre, no un número | `https://carta.<dominio>/restaurantes/africa-restobar` abre; `/restaurantes/1` da «Restaurante no encontrado» |
+| El balanceador reparte la carga | consola → EC2 → Target Groups → `carta-digital-tg-front` y `-tg-back`: 2 destinos `healthy` cada uno |
+| La app sigue sin una instancia | sacar un destino del Target Group (o terminar una instancia): el sitio sigue respondiendo con la otra; el Auto Scaling la reemplaza solo |
+| Un cambio inseguro se bloquea | subir un commit con una librería vulnerable (por ejemplo `lodash@4.17.15`): la pipeline termina en rojo y **no** llega a «Aprobación» ni a «Despliegue» |
+| Los datos sobreviven | crear una carta en el panel, correr la sección 4 y comprobar que sigue ahí |
+| Dos cuentas del mismo rol no se ven entre sí | `admin@gmail.com` (súper admin) elige restaurante; `admin.bahia@gmail.com` solo ve La Bahía (404 en los demás): `tests/funcionales/admin.test.js` |
+
+## 8. Códigos de salida de `infra/aws/despliegue.sh`
+
+| Código | Significado | Qué hacer |
+|---|---|---|
+| 0 | desplegado y verificado | nada |
+| 1 | argumentos no válidos (ambiente, versión o capa) | usar `despliegue.sh <produccion\|pruebas> <version>` |
+| 2 | falta algo previo (credenciales, stack, stack de datos, salidas) | renovar credenciales o correr `desplegar.sh` |
+| 3 | falló el despliegue (no se pudo apuntar a la versión o las instancias no quedaron sanas) | revisar CloudFormation y Auto Scaling |
+| 4 | el servicio no está activo o corre otra versión | ver `/api/health` y los logs de las instancias |
+
+## 9. Problemas frecuentes
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| La carta carga pero dice «No pudimos cargar los restaurantes» | el backend no responde (502 en `/api/health`) | revisar que el laboratorio correcto esté iniciado y que las instancias del backend estén `healthy` |
+| Error 530 en el dominio | el CNAME apunta a un balanceador que ya no existe | actualizar el CNAME al balanceador nuevo |
+| `despliegue.sh` termina con código 2 «no hay credenciales» | las credenciales del laboratorio caducaron | iniciar el laboratorio y repetir `scripts/jenkins-aws.sh` |
+| El build espera mucho tiempo | está en «Aprobación del despliegue» | aprobar en Jenkins (o se aborta a los 20 min) |

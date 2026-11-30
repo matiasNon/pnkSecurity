@@ -51,7 +51,7 @@ test.describe('Carta digital: flujo de un cliente y del administrador', () => {
     await page.locator('#myModal .close').click();
     await expect(page.locator('#myModal')).toBeHidden();
     await page.getByRole('link', { name: /Productos Seleccionados/ }).click();
-    await expect(page).toHaveURL(/\/restaurantes\/1\/carrito$/);
+    await expect(page).toHaveURL(/\/restaurantes\/africa-restobar\/carrito$/);
     await expect(page.getByRole('cell', { name: 'Lomo a lo Pobre', exact: true })).toBeVisible();
     await expect(page.locator('tbody').getByRole('cell', { name: '$ 12.500', exact: true })).toBeVisible();
     await expect(page.locator('tfoot .fila-total')).toContainText('Total');
