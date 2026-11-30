@@ -20,7 +20,7 @@ pipeline {
     SECRETOS = '/var/jenkins_home/pnk-secretos'   // .env.prod, carta.crt y carta.key: fuera del repositorio
     // Cuentas de Jenkins que pueden aprobar el despliegue (los dos integrantes del equipo): al menos UNA persona debe
     // aprobar el cambio antes de que llegue a produccion (control de dos personas). La aprobacion queda registrada.
-    APROBADORES = 'admin,savka'
+    APROBADORES = 'admin,savka'   // informativo: el input de la etapa de aprobacion usa el mismo valor como literal
   }
 
   stages {
@@ -237,7 +237,8 @@ pipeline {
       input {
         message 'Todos los filtros de seguridad y las pruebas pasaron. ¿Aprobar el despliegue a produccion?'
         ok 'Aprobar y desplegar'
-        submitter "${APROBADORES}"
+        // Literal: la directiva input se evalua antes del bloque environment, asi que no puede usar APROBADORES.
+        submitter 'admin,savka'
         submitterParameter 'APROBO'
       }
       steps {
