@@ -1,50 +1,67 @@
-# Carta digital PNK — Node.js + Express + PostgreSQL (3.ª entrega)
+# Carta digital PNK — React + Node.js + PostgreSQL en AWS (3.ª y 4.ª entrega)
 
-Reescritura de la carta digital de pnkSecurity (PHP + MySQL) con otro stack, manteniendo la misma gráfica y funciones:
-ver la carta, comentar y agregar al carrito; y un panel para administrar cartas, categorías y productos.
-Proyecto de **Programación Segura** — INACAP La Serena. Equipo: Matías Nonque y Savka Carvajal.
+Reescritura de la carta digital de pnkSecurity (PHP + MySQL): ver la carta, comentar y agregar al carrito; y un panel para administrar
+cartas, categorías y productos. Proyecto de **Programación Segura** — INACAP La Serena. Equipo: Matías Nonque y Savka Carvajal.
 
-- **Stack:** Node.js 24, Express (MVC con vistas EJS), PostgreSQL 17, Docker, nginx (TLS).
-- **Código seguro:** ISO/IEC 27001:2022, ISO/IEC 27034 y OWASP ASVS v5 → [matriz de controles](docs/MATRIZ_ASVS_ISO.md).
-- **QA con IA:** 186 pruebas funcionales + 10 e2e → [docs/qa](docs/qa/README.md).
-- **Migración MySQL → PostgreSQL:** [docs/MIGRACION.md](docs/MIGRACION.md). **Cloudflare (se configura después, al tener dominio):** [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md).
+## Arquitectura
+| Capa | Tecnología | Dónde |
+|---|---|---|
+| Interfaz | **React 19** + react-router, compilada con Vite; nginx sirve los archivos compilados | `frontend/` |
+| API | **Node.js 24 + Express**; valida (zod) y autoriza en el servidor (sesión, CSRF, rol, restaurante de la cuenta) | `src/` |
+| Datos | **PostgreSQL 17** (RDS en AWS, privada y cifrada); migraciones en `db/migrations/` | `db/` |
+| AWS | ALB + 2 Auto Scaling Groups (frontend y backend) en 2 zonas, RDS, EFS, Secrets Manager (CloudFormation) | `infra/aws/` |
+| DNS/HTTPS | Cloudflare (CNAME al balanceador, modo Full) | [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md) |
+| CI/CD | Jenkins: pruebas, filtros OWASP/MITRE, **aprobación de un integrante**, despliegue versionado | `Jenkinsfile`, [docs/JENKINS.md](docs/JENKINS.md) |
 
-## Estructura (MVC)
+Diagrama: [docs/diagrama-arquitectura.svg](docs/diagrama-arquitectura.svg). El restaurante se identifica en la URL por su **nombre**
+(`/restaurantes/africa-restobar`), no por un id numérico recorrible.
+
+## Documentación de la 4.ª entrega
+- [Informe técnico (PDF)](docs/INFORME_TECNICO_EVA4.pdf) — se genera con `python scripts/generar-informe-pdf.py` a partir de:
+  [INFORME_EVA4.md](docs/INFORME_EVA4.md), [PRUEBAS_ASVS.md](docs/PRUEBAS_ASVS.md) (seis pruebas con ficha) y
+  [GUIA_REPRODUCIBLE.md](docs/GUIA_REPRODUCIBLE.md) (despliegue paso a paso, ejemplo, versión y rollback).
+- [Pendientes y plan](docs/PENDIENTE_EVA4.md) · [Guion de la evaluación](docs/GUION_EVALUACION.md)
+- Código seguro: ISO/IEC 27001:2022, ISO/IEC 27034 y OWASP ASVS v5 → [matriz de controles](docs/MATRIZ_ASVS_ISO.md).
+
+## Estructura
 ```
-src/models/       consultas SQL parametrizadas        src/views/   plantillas EJS (carta, carrito, admin)
-src/controllers/  lógica de cada ruta                  src/routes/  rutas públicas y /admin
-src/middleware/   CSP, sesión, CSRF, auth, subidas     src/services/ scrypt, throttle en BD, log de seguridad
-db/migrations/    001 esquema, 002 datos, 003 seguridad    scripts/  migrate, seed-usuarios, qa.sh
+frontend/src/     interfaz React (páginas, componentes, api.js, sesión)     frontend/nginx/  configuración de nginx y CSP
+src/models/       consultas SQL parametrizadas                               src/controllers/ lógica de cada ruta
+src/middleware/   CSP, sesión, CSRF, auth, subidas, errores                  src/services/    scrypt, throttle en BD, log de seguridad
+db/migrations/    esquema, datos y seguridad                                 infra/aws/       CloudFormation y scripts de despliegue
+tests/            Jest + Supertest (funcionales), Playwright (e2e), pentest  scripts/         menú y demos de evaluación, Jenkins, continuidad
 ```
 
-## Los tres ambientes
+## Ambientes locales
 | Ambiente | Comando | Características |
 |---|---|---|
-| **Desarrollo** | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build` → http://localhost:3000 | código montado con recarga, PostgreSQL en `127.0.0.1:5433`, `.env.dev` |
-| **QA** | `npm run qa` | BD efímera, ejecuta pruebas funcionales y e2e, deja reportes y capturas |
-| **Producción** | copiar `.env.prod.example` a `.env.prod`, `bash infra/generar-certificado.sh <IP>`, `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build` | nginx TLS 1.2/1.3 en 80/443, app y BD sin puertos publicados, FS de solo lectura, secretos obligatorios |
+| **Desarrollo** | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build` → http://localhost:3000 | API con recarga y PostgreSQL en `127.0.0.1:5433`; para editar la interfaz en vivo: `cd frontend && npm ci && npm run dev` |
+| **QA** | `docker compose -f docker-compose.yml -f docker-compose.qa.yml run --rm tests` y `... run --rm e2e` | BD efímera; Jest + Supertest y Playwright sobre la interfaz compilada |
+| **Producción local** | copiar `.env.prod.example` a `.env.prod`, `bash infra/generar-certificado.sh <IP>`, `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build` | nginx TLS 1.2/1.3, app y BD sin puertos publicados |
 
+Pruebas del frontend: `cd frontend && npm test` (Vitest). Lint/SAST: `npm run lint`.
 Cuentas de demostración (solo dev/QA): `admin@gmail.com` / `admin01` (administra el restaurante 1), `alondra@gmail.com` / `alondra01` (cliente),
-`admin.bahia@gmail.com` / `bahia01` (administra el restaurante 2). En producción las claves salen de `.env.prod`.
+`admin.bahia@gmail.com` / `bahia01` (administra el restaurante 2). En AWS las claves las genera Secrets Manager.
 
-## Rutas
-`GET /restaurantes/:id` · `GET /restaurantes/:id/carrito` · `POST|DELETE /restaurantes/:id/carrito/...` · `POST /restaurantes/:id/comentarios` ·
-`POST /login` · `POST /logout` · `/admin/{cartas,categorias,productos}` · `GET /health`. Los enlaces antiguos `/index.php?id=N` redirigen.
+## API (JSON, bajo `/api`)
+`GET /api/restaurantes` · `GET /api/restaurantes/:slug` · `GET|POST|PATCH|DELETE /api/restaurantes/:slug/carrito...` ·
+`POST /api/restaurantes/:slug/comentarios` · `POST /api/login` · `POST /api/logout` · `/api/admin/{cartas,categorias,productos}` ·
+`GET /api/health` (informa `ambiente` y `version`, el commit desplegado). Las rutas de la interfaz: `/restaurantes`, `/restaurantes/:slug`,
+`/restaurantes/:slug/carrito`, `/privacidad`, `/admin/...`.
 
 ## Despliegue en AWS
-EC2 nueva (Ubuntu) con Security Group 22 (solo tu IP), 80 y 443 y una **Elastic IP** (para que la IP no cambie al reiniciar); ejecutar
-`infra/aws-user-data.sh` (instala Docker, clona la rama `produccion`, genera secretos y certificado, levanta producción).
-Después, cada push a `produccion` que pase la pipeline se despliega solo: Jenkins entra por SSH con una llave exclusiva
-(`docs/JENKINS.md`) y actualiza la EC2. Si la IP cambia, actualizar `PUBLIC_HOST` en `.env.prod`, regenerar el certificado
-(`infra/generar-certificado.sh <IP>` + `infra/cargar-certificado.sh`) y el archivo `ec2_host` de Jenkins.
+Paso a paso, con prerrequisitos, ejemplo y rollback: **[docs/GUIA_REPRODUCIBLE.md](docs/GUIA_REPRODUCIBLE.md)**.
+Resumen: `bash infra/aws/desplegar.sh` crea la base de datos (stack `carta-digital-datos`, persistente) y la aplicación (stack `carta-digital`);
+`bash infra/aws/destruir.sh` borra solo la aplicación (la BD nunca); `bash infra/aws/despliegue.sh <produccion|pruebas> <version>` es el
+script versionado que invoca Jenkins (verifica servicio y versión, códigos de salida 0–4); `scripts/continuidad.sh` mide la continuidad al
+retirar un destino del balanceador.
 
-## Pipeline Jenkins (4.ª entrega)
+## Pipeline Jenkins
 Ramas: `carta-digital-node` (desarrollo), `qa` y `produccion`; solo `produccion` despliega.
-`Jenkinsfile`: Desarrollo (eslint + SAST) → QA con IA (Jest/Supertest + Playwright) → filtro de seguridad (Gitleaks, npm audit + OSV,
-OWASP Dependency-Check, Trivy con CVE/CWE de MITRE, OWASP ZAP) → despliegue automático a producción **solo si todo pasa**;
-si hay errores o librerías vulnerables/deprecadas el despliegue se rechaza. Detalle, plugins, evidencia y riesgos en
-[`docs/JENKINS.md`](docs/JENKINS.md); capturas en `docs/evidencias/jenkins/`.
+Lint + SAST → Vitest y compilación de la interfaz → Jest/Supertest + Playwright → filtro de seguridad (Gitleaks, npm audit + OSV,
+librerías deprecadas, OWASP Dependency-Check, Trivy, OWASP ZAP) → **aprobación de un integrante** (`admin` o `savka`) → despliegue.
+Si una etapa falla, el despliegue se omite y producción conserva la versión anterior.
 
 ```bash
-docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build   # http://localhost:8081
+JENKINS_ADMIN_PASSWORD=... JENKINS_SAVKA_PASSWORD=... docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build   # http://localhost:8081
 ```
