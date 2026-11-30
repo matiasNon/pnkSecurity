@@ -25,3 +25,6 @@ uploads/
 infra/certs/
 # Salida de infra/aws/desplegar.sh (datos del ambiente, sin secretos)
 infra/aws/salida.env
+
+# Interfaz React compilada (la genera Vite en la imagen del frontend)
+frontend/dist/

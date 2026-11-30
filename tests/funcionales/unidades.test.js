@@ -35,12 +35,16 @@ describe('monedaChilena()', () => {
   );
 });
 
-describe('escape de salida en el frontend (ASVS V1.2)', () => {
-  // El backend entrega JSON y el frontend arma el DOM con textContent/createElement: ningun sumidero de HTML.
-  const dir = path.join(__dirname, '..', '..', 'frontend', 'public', 'js', 'app');
-  test.each(fs.readdirSync(dir).filter((f) => f.endsWith('.js')))('%s no usa innerHTML, outerHTML, insertAdjacentHTML, document.write ni eval', (f) => {
-    const codigo = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(codigo).not.toMatch(/\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/);
+describe('escape de salida en el frontend React (ASVS V1.2)', () => {
+  // El backend entrega JSON y React escapa todo lo que se pinta como texto: no debe haber ningun sumidero de HTML en crudo.
+  const raiz = path.join(__dirname, '..', '..', 'frontend', 'src');
+  const archivos = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const ruta = path.join(dir, e.name);
+    return e.isDirectory() ? archivos(ruta) : [ruta];
+  }).filter((f) => /\.(js|jsx)$/.test(f) && !/\.test\.jsx?$/.test(f));
+  test.each(archivos(raiz).map((f) => path.relative(raiz, f)))('%s no usa dangerouslySetInnerHTML, innerHTML, insertAdjacentHTML, document.write ni eval', (f) => {
+    const codigo = fs.readFileSync(path.join(raiz, f), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(codigo).not.toMatch(/dangerouslySetInnerHTML|\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/);
   });
 });
 

@@ -626,3 +626,8 @@ a.button.cm-btn { padding-top: 0; padding-bottom: 0; text-transform: none; }
 .cm-pie-legal a:hover, .cm-pie-legal a:focus-visible { color: #fff; }
 .cm-aviso-privacidad { display: block; margin: 6px 0 10px; color: var(--cm-texto-suave); }
 .cm-aviso-privacidad a { color: var(--cm-azul-600); text-decoration: underline; }
+
+/* Modal "producto agregado" (lo abre React, ya no Bootstrap JS). */
+.modal.modal-abierto { display: block; background: rgba(0, 0, 0, 0.45); }
+.modal.modal-abierto .modal-dialog { margin: 12vh auto; }
+.modal[hidden] { display: none; }

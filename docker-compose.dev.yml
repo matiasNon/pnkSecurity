@@ -19,8 +19,7 @@ services:
   frontend:
     ports:
       - "3000:8080"
-    volumes:
-      - ./frontend/public:/usr/share/nginx/html:ro
+    # La interfaz React se compila dentro de la imagen; para editarla en vivo: cd frontend && npm run dev (proxy a :3000).
 
 volumes:
   pgdata_dev: {}

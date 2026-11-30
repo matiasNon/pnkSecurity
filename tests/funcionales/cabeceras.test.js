@@ -10,8 +10,10 @@ const request = require('supertest');
 const { crearEntorno } = require('../ayuda');
 
 const PUBLICO = path.join(__dirname, '..', '..', 'frontend', 'public');
-const PAGINAS = ['carta.html', 'carrito.html', 'error.html', 'admin/panel.html', 'admin/lista.html', 'admin/formulario.html'];
-const leer = (rel) => fs.readFileSync(path.join(PUBLICO, rel), 'utf8');
+// La interfaz es una aplicacion React: una sola pagina (frontend/index.html) que Vite compila a dist/. Los estilos y las
+// librerias de terceros (CSS) se sirven desde public/ con SRI.
+const PAGINAS = ['index.html'];
+const leer = (rel) => fs.readFileSync(path.join(PUBLICO, '..', rel), 'utf8');
 
 let env;
 beforeAll(() => { env = crearEntorno(); });
