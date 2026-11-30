@@ -3,6 +3,20 @@
 //   Desarrollo (lint + SAST) -> QA (pruebas funcionales con IA + e2e) -> FILTRO DE SEGURIDAD (OWASP / MITRE)
 //   -> despliegue automatico a produccion SOLO si todo lo anterior pasa.
 // Si hay errores, vulnerabilidades altas o librerias deprecadas, el despliegue se rechaza y se notifican los problemas.
+// Aviso por correo. El destinatario NO esta en el repositorio (es publico): vive en $SECRETOS/notify_email y el servidor SMTP
+// se configura una sola vez con infra/aws/jenkins-correo.sh. Si falta alguno de los dos, el aviso se omite y el build NO falla.
+def notificar(String asunto, String cuerpo) {
+  try {
+    def archivo = "/var/jenkins_home/pnk-secretos/notify_email"
+    if (!fileExists(archivo)) { echo 'Correo no configurado (falta notify_email): aviso omitido'; return }
+    def para = readFile(archivo).trim()
+    if (!para) { return }
+    mail to: para, subject: "[PNK] ${asunto}", body: "${cuerpo}\n\nBuild: ${env.BUILD_URL}\nRama: ${env.BRANCH_NAME}  Commit: ${(env.GIT_COMMIT ?: '?').take(7)}"
+  } catch (Exception e) {
+    echo "No se pudo enviar el correo (${e.message}); el build continua"
+  }
+}
+
 pipeline {
   agent any
   options {
@@ -225,6 +239,17 @@ pipeline {
       }
     }
 
+    // Aviso por correo: todo paso y el despliegue espera aprobacion (expira en 20 min).
+    stage('Aviso de aprobacion') {
+      when { expression { currentBuild.currentResult == 'SUCCESS' && env.BRANCH_NAME == 'produccion' } }
+      steps {
+        script {
+          notificar("Aprobacion pendiente: produccion #${env.BUILD_NUMBER}",
+            "Todos los filtros de seguridad y las pruebas pasaron.\nEl despliegue a produccion espera que matias o savka lo aprueben o lo rechacen (se cancela solo a los 20 minutos).")
+        }
+      }
+    }
+
     // ---------- 4a. APROBACION HUMANA (solo en produccion y solo si todo paso) ----------
     // El pipeline se detiene aqui hasta que un integrante aprueba en Jenkins ("Aprobar y desplegar"). Si nadie aprueba en
     // 20 minutos o alguien rechaza, el build se aborta y NO se despliega nada.
@@ -244,6 +269,7 @@ pipeline {
       steps {
         // APROBO la fija Jenkins con la cuenta que pulso "Aprobar y desplegar"; el registro queda como evidencia del build.
         sh 'mkdir -p reports && echo "Aprobado por $APROBO - commit $(git rev-parse --short HEAD) - build $BUILD_NUMBER" | tee reports/aprobacion.txt'
+        script { notificar("APROBADO por ${env.APROBO}: produccion #${env.BUILD_NUMBER}", "El despliegue fue aprobado por ${env.APROBO}. Comienza el despliegue a produccion.") }
       }
     }
 
@@ -315,10 +341,17 @@ pipeline {
     success { echo 'Pipeline OK: la version paso todos los filtros y quedo desplegada en produccion.' }
     failure {
       echo 'DESPLIEGUE RECHAZADO: revise las etapas en rojo (pruebas, dependencias, secretos, imagen o ZAP).'
+    }
+    aborted { echo 'Build abortado: el despliegue fue rechazado, expiro la aprobacion o alguien lo cancelo. No se desplego nada.' }
+    cleanup {
+      // Un correo por build con el resultado final, sea cual sea (SUCCESS, FAILURE, ABORTED, UNSTABLE).
       script {
-        if (env.NOTIFY_EMAIL) {
-          mail to: env.NOTIFY_EMAIL, subject: "[PNK] Pipeline #${env.BUILD_NUMBER} rechazado", body: "Se rechazo el despliegue. Detalle: ${env.BUILD_URL}"
-        }
+        def res = currentBuild.currentResult
+        def nota = [SUCCESS: 'Termino bien.' + (env.BRANCH_NAME == 'produccion' ? ' La version quedo desplegada en produccion.' : ''),
+                    FAILURE: 'Fallo: algun filtro de seguridad o prueba bloqueo el pipeline (ver las etapas en rojo). No se desplego nada.',
+                    ABORTED: 'Abortado: el despliegue fue rechazado, expiro la aprobacion o alguien lo cancelo. No se desplego nada.',
+                    UNSTABLE: 'Inestable: hubo pruebas con fallas.'].get(res, res)
+        notificar("${env.BRANCH_NAME} #${env.BUILD_NUMBER}: ${res}", "${nota}\nDuracion: ${currentBuild.durationString}")
       }
     }
   }
