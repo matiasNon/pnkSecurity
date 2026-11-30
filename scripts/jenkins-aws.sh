@@ -83,9 +83,21 @@ fi
 echo "Build produccion #$AHORA en marcha: $J/job/carta-digital/job/produccion/$AHORA/"
 
 paso "6/6 Esperando el resultado (tarda ~10 min de pruebas + el reemplazo de las instancias)"
+AVISADO=0
 for _ in $(seq 1 360); do
   R="$(curl -sg -u "$U" "$J/job/carta-digital/job/produccion/$AHORA/api/json?tree=building,result" | python -c "import sys,json;d=json.load(sys.stdin);print(d['building'],d['result'])" 2>/dev/null)"
   case "$R" in False*) break;; esac
+  # Etapa "Aprobacion del despliegue": el pipeline espera a que un integrante apruebe (control de dos personas).
+  ST="$(curl -sg -u "$U" "$J/job/carta-digital/job/produccion/$AHORA/wfapi/describe" | python -c "import sys,json;print(json.load(sys.stdin).get('status',''))" 2>/dev/null)"
+  if [ "$ST" = "PAUSED_PENDING_INPUT" ] && [ "$AVISADO" = "0" ]; then
+    AVISADO=1; echo
+    printf '[1;33mESPERANDO APROBACION: todos los filtros pasaron. Aprueba el despliegue en %s/job/carta-digital/job/produccion/%s/input/[0m
+' "$J" "$AHORA"
+    if [ "${APROBAR:-0}" = "1" ]; then   # solo para ensayos: aprueba con la cuenta de este script
+      IDIN="$(curl -sg -u "$U" "$J/job/carta-digital/job/produccion/$AHORA/wfapi/pendingInputActions" | python -c "import sys,json;print(json.load(sys.stdin)[0]['id'])")"
+      crumb; cn -u "$U" -b /tmp/jk_cj -H "$F" -X POST "$J/job/carta-digital/job/produccion/$AHORA/input/$IDIN/proceedEmpty" && echo "Aprobado automaticamente (APROBAR=1)"
+    fi
+  fi
   printf '.'; sleep 10
 done
 echo
@@ -94,7 +106,7 @@ curl -s -u "$U" "$J/job/carta-digital/job/produccion/$AHORA/consoleText" | grep 
 ALB="$("${AWSCLI[@]}" cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?contains(OutputKey,'Balanceador')||contains(OutputKey,'Url')].OutputValue" --output text 2>/dev/null)"
 echo
 if [ "$RES" = "SUCCESS" ]; then
-  printf '\033[1;32mLISTO: produccion desplegada en AWS.\033[0m  %s   %s\n' "${URL_PUBLICA:-https://carta.academiafightclub.cl/restaurantes/1}" "$ALB"
+  printf '\033[1;32mLISTO: produccion desplegada en AWS.\033[0m  %s   %s\n' "${URL_PUBLICA:-https://carta.academiafightclub.cl/restaurantes/africa-restobar}" "$ALB"
 else
   printf '\033[1;31mResultado: %s. Revisa la consola: %s/job/carta-digital/job/produccion/%s/console\033[0m\n' "$RES" "$J" "$AHORA"
   exit 1

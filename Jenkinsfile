@@ -18,6 +18,9 @@ pipeline {
     PROD = 'docker compose -p pnk-prod -f docker-compose.yml -f docker-compose.prod.yml'
     JENKINS_CONTAINER = 'pnk-jenkins'
     SECRETOS = '/var/jenkins_home/pnk-secretos'   // .env.prod, carta.crt y carta.key: fuera del repositorio
+    // Cuentas de Jenkins que pueden aprobar el despliegue (los dos integrantes del equipo): al menos UNA persona debe
+    // aprobar el cambio antes de que llegue a produccion (control de dos personas). La aprobacion queda registrada.
+    APROBADORES = 'admin,savka'
   }
 
   stages {
@@ -184,7 +187,7 @@ pipeline {
                 docker rm -f ci-zap >/dev/null 2>&1 || true
                 docker volume rm -f zap_wrk >/dev/null 2>&1 || true
                 set +e
-                docker create --name ci-zap --network ${CI_PROJECT}_interna -u root -v zap_wrk:/zap/wrk ghcr.io/zaproxy/zaproxy:stable                   zap-baseline.py -t http://carta:8080/restaurantes/1 -c zap-rules.conf -r zap.html -J zap.json -j >/dev/null
+                docker create --name ci-zap --network ${CI_PROJECT}_interna -u root -v zap_wrk:/zap/wrk ghcr.io/zaproxy/zaproxy:stable                   zap-baseline.py -t http://carta:8080/restaurantes/africa-restobar -c zap-rules.conf -r zap.html -J zap.json -j >/dev/null
                 docker cp security/zap-rules.conf ci-zap:/zap/wrk/zap-rules.conf
                 docker start -a ci-zap
                 rc=$?
@@ -202,7 +205,28 @@ pipeline {
       }
     }
 
-    // ---------- 4. DESPLIEGUE AUTOMATICO A PRODUCCION (solo si todo paso) ----------
+    // ---------- 4a. APROBACION HUMANA (solo en produccion y solo si todo paso) ----------
+    // El pipeline se detiene aqui hasta que un integrante aprueba en Jenkins ("Aprobar y desplegar"). Si nadie aprueba en
+    // 20 minutos o alguien rechaza, el build se aborta y NO se despliega nada.
+    stage('Aprobacion del despliegue') {
+      when {
+        beforeInput true
+        expression { currentBuild.currentResult == 'SUCCESS' && env.BRANCH_NAME == 'produccion' }
+      }
+      options { timeout(time: 20, unit: 'MINUTES') }
+      input {
+        message 'Todos los filtros de seguridad y las pruebas pasaron. ¿Aprobar el despliegue a produccion?'
+        ok 'Aprobar y desplegar'
+        submitter "${APROBADORES}"
+        submitterParameter 'APROBO'
+      }
+      steps {
+        // APROBO la fija Jenkins con la cuenta que pulso "Aprobar y desplegar"; el registro queda como evidencia del build.
+        sh 'mkdir -p reports && echo "Aprobado por $APROBO - commit $(git rev-parse --short HEAD) - build $BUILD_NUMBER" | tee reports/aprobacion.txt'
+      }
+    }
+
+    // ---------- 4b. DESPLIEGUE A PRODUCCION (solo si todo paso y un integrante lo aprobo) ----------
     stage('Despliegue a produccion') {
       when {
         expression { currentBuild.currentResult == 'SUCCESS' && env.BRANCH_NAME == 'produccion' }
@@ -212,15 +236,16 @@ pipeline {
         // (id_deploy, fuera del repositorio); sin ese archivo se despliega en el Docker local (laboratorio).
         sh '''
           # Alta disponibilidad (infra/aws): con $SECRETOS/aws_stack (nombre del stack) y $SECRETOS/aws_credentials
-          # (credenciales del Learner Lab; caducan con la sesion y se pegan de nuevo en cada sesion) se reemplazan las
-          # instancias de los dos ASG de a una con infra/aws/actualizar.sh: cada instancia nueva clona la rama al arrancar.
+          # (credenciales del Learner Lab; caducan con la sesion y se pegan de nuevo en cada sesion) se invoca el script versionado
+          # infra/aws/despliegue.sh <ambiente> <version>: reemplaza las instancias de los dos ASG de a una (actualizar.sh), y despues
+          # comprueba que el servicio este ACTIVO y que /api/health informe el commit de este build (si no, falla con codigo 4).
           # (AWS Academy bloquea "instance refresh" con una SCP; el reemplazo escalonado logra lo mismo sin cortar el servicio.)
           # Sin SSH: los Security Groups solo aceptan trafico del balanceador.
           if [ -f $SECRETOS/aws_stack ] && [ -f $SECRETOS/aws_credentials ]; then
             STACK=$(tr -d '[:space:]' < $SECRETOS/aws_stack)
             # --volumes-from: el daemon de Docker no ve las rutas del contenedor de Jenkins, asi que el espacio de trabajo y los
             # secretos se comparten con el volumen de Jenkins (con -v apareceria una carpeta vacia).
-            docker run --rm --volumes-from $JENKINS_CONTAINER --entrypoint bash -e STACK="$STACK" -e AWS_REGION=us-east-1               -e AWS_SHARED_CREDENTIALS_FILE=$SECRETOS/aws_credentials               amazon/aws-cli:2.31.0 "$WORKSPACE/infra/aws/actualizar.sh" backend frontend               && { echo "Produccion (AWS alta disponibilidad) actualizada"; exit 0; }
+            docker run --rm --volumes-from $JENKINS_CONTAINER --entrypoint bash -e STACK="$STACK" -e AWS_REGION=us-east-1               -e AWS_SHARED_CREDENTIALS_FILE=$SECRETOS/aws_credentials               -e COMMIT_ESPERADO="$(git rev-parse --short HEAD)"               amazon/aws-cli:2.31.0 "$WORKSPACE/infra/aws/despliegue.sh" produccion produccion               && { echo "Produccion (AWS alta disponibilidad) actualizada"; exit 0; }
             echo "Fallo la actualizacion en AWS"; exit 1
           fi
           if [ -f $SECRETOS/ec2_host ]; then

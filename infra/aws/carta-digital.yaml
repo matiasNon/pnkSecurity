@@ -420,6 +420,7 @@ Resources:
               fi
 
               # 7) Arranque del contenedor (la app ya NO migra: lo hizo el paso 6b)
+              export APP_VERSION="$(git rev-parse --short HEAD)"
               export AUTO_MIGRATE EFS_UPLOADS=/mnt/efs/uploads RDS_CA="$DIR/rds-ca.pem"
               docker compose -p carta-digital -f docker-compose.aws.yml $EXTRA_COMPOSE --profile backend up -d
               echo "Backend iniciado (commit $(git rev-parse --short HEAD))"
@@ -484,7 +485,7 @@ Outputs:
   Url:
     Description: URL publica de la carta (certificado autofirmado hasta configurar Cloudflare)
     Value: !Sub
-      - 'https://${H}/restaurantes/1'
+      - 'https://${H}/restaurantes/africa-restobar'
       - H: !If [SinDominio, !GetAtt Balanceador.DNSName, !Ref DominioPublico]
   DnsBalanceador:
     Description: Nombre DNS del ALB (destino del registro CNAME en Cloudflare)

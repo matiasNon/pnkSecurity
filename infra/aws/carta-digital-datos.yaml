@@ -2,8 +2,9 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   Carta Digital PNK - DATOS PERSISTENTES: RDS PostgreSQL 17 (privada, TLS), EFS (fotos) y los secretos con las claves
   iniciales. Es un stack aparte de la aplicacion (carta-digital.yaml) para que borrar y volver a desplegar el ambiente NO
-  destruya la base de datos. Lo crea infra/aws/desplegar.sh solo si no existe; infra/aws/destruir.sh lo conserva
-  (se borra unicamente con TODO=1).
+  destruya la base de datos. Lo crea infra/aws/desplegar.sh solo si no existe; infra/aws/destruir.sh nunca lo toca.
+  Si alguna vez se borra este stack a mano, la RDS deja una instantanea final (DeletionPolicy Snapshot) y los respaldos
+  automaticos se conservan segun DiasRespaldo.
 
 Parameters:
   VpcId:
@@ -26,6 +27,22 @@ Parameters:
     Default: '17.6'
     AllowedPattern: '^17\.[0-9]+$'
     Description: Version menor de PostgreSQL 17 (desplegar.sh usa la vigente por defecto en RDS al crear la BD).
+  DiasRespaldo:
+    Type: Number
+    Default: 7
+    MinValue: 1
+    MaxValue: 35
+    Description: Dias que RDS conserva los respaldos automaticos diarios (permiten restaurar a cualquier momento de ese periodo).
+  RdsMultiAz:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      'true' crea una replica sincrona en otra zona de disponibilidad con conmutacion automatica (alta disponibilidad de la
+      BD). Duplica el costo de la RDS, por eso es opcional en el laboratorio; activarlo con infra/aws/actualizar-datos.sh.
+
+Conditions:
+  EsMultiAz: !Equals [!Ref RdsMultiAz, 'true']
 
 Resources:
   # ---------------- Secretos (generados por AWS; viven con la BD porque las cuentas ya sembradas usan estas claves) ----------------
@@ -104,8 +121,9 @@ Resources:
 
   BaseDatos:
     Type: AWS::RDS::DBInstance
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    # Si se borra este stack (o la RDS se reemplaza), AWS deja una instantanea final: los datos no se pierden.
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
     Properties:
       DBInstanceIdentifier: !Sub '${NombreApp}-bd'
       Engine: postgres
@@ -120,8 +138,8 @@ Resources:
       DBSubnetGroupName: !Ref GrupoSubredesBd
       VPCSecurityGroups: [!Ref SgBd]
       PubliclyAccessible: false
-      MultiAZ: false
-      BackupRetentionPeriod: 1
+      MultiAZ: !If [EsMultiAz, true, false]
+      BackupRetentionPeriod: !Ref DiasRespaldo
       DeletionProtection: false
       AutoMinorVersionUpgrade: true
 
