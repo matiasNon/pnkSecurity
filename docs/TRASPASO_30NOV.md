@@ -33,7 +33,11 @@ Repositorio: `github.com/matiasNon/pnkSecurity`, rama de trabajo `carta-digital-
 | Versión | `be94cf9` (rama `produccion`) |
 | Recursos ajenos | En la cuenta existe `florasense-db` (RDS) y otro stack del propio laboratorio: **no son de este proyecto, no tocar** |
 
-**Qué pasa al apagar el laboratorio (a verificar mañana, no está comprobado):** las credenciales temporales caducan y, según el comportamiento de AWS Academy, las instancias EC2 pueden quedar detenidas
+**Observado al cerrar la sesión (30/11, ~04:00):** el token de AWS dio `ExpiredToken` y `https://carta.academiafightclub.cl/api/health` y el ALB directo respondieron **502**
+(el balanceador sigue arriba pero sin destinos sanos). Es el comportamiento esperado al terminar el laboratorio, no un fallo del despliegue; el último estado sano verificado fue `version: be94cf9`
+con 4 destinos `healthy`.
+
+**Qué pasa al apagar el laboratorio (el resto, a verificar mañana):** las credenciales temporales caducan y, según el comportamiento de AWS Academy, las instancias EC2 pueden quedar detenidas
 y la RDS puede detenerse. El Auto Scaling repone las instancias; el balanceador y el DNS no cambian. Ver el procedimiento de retomada en la sección 6.
 
 ## 4. Las ejecuciones de Jenkins (rama `produccion`)
