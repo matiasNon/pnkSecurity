@@ -1,54 +1,63 @@
-# Pendientes de la Eva 4 (actualizado el 30/11/2026)
+# Estado y pendientes de la Eva 4 (actualizado el 30/11/2026, 03:50)
 
-Fuente de los requisitos: `Evaluacion_Programacion_Segura_AWS.pdf` (Desktop). Todo lo de abajo está en la rama `carta-digital-node`, **sin push**.
+Requisitos: `Evaluacion_Programacion_Segura_AWS.pdf` (Desktop). Plazo: entrega lunes 30/11 o lunes 7/12; examen 14/12; del 13 al 18/12 el profesor está en defensas de tesis.
 
-## 1. Hecho y probado
+## 1. Qué se está haciendo ahora
 
-| Requisito de la rúbrica | Estado | Dónde / evidencia |
+Se **migró el ambiente a la cuenta AWS Academy de Matías** (la de Savka se quedó sin crédito) y se hacen las dos ejecuciones de Jenkins de la rúbrica.
+
+- **Cuenta:** AWS Academy `voclabs`, región `us-east-1`. Stacks: `carta-digital-datos` (RDS, EFS, secretos) y `carta-digital` (ALB + 2 ASG). El stack apunta a la rama `produccion`.
+- **Dirección:** `https://carta.academiafightclub.cl` (Cloudflare, CNAME `carta` → `carta-digital-alb-182859025.us-east-1.elb.amazonaws.com`, proxy naranja, SSL «Full»).
+- **Jenkins:** local en Docker (`http://localhost:8081`, usuario `admin`, clave en `~/.pnk_jenkins_pass`; cuenta `savka`, clave en `~/.pnk_jenkins_savka`). Lee `matiasNon/pnkSecurity` de GitHub. Las credenciales de AWS de Jenkins son las de esta cuenta (caducan con la sesión del laboratorio, unas 4 h).
+- **Las dos ejecuciones (rama `produccion`, mismas reglas):**
+
+| Build | Commit | Resultado | Motivo |
+|---|---|---|---|
+| #16 | `37bf509` (A: agrega lodash 4.17.15) | FALLO de definición | Error mío en el `Jenkinsfile` (`submitter` con variable); no es un bloqueo de seguridad |
+| #17 | `1497ebe` (arreglo del Jenkinsfile) | FALLO en Vitest | `frontend/src/pruebas/setup.js` nunca se subió: lo ocultaba la regla local `pruebas/` de `.git/info/exclude` |
+| **#18** | `1f99a29` (agrega setup.js; lodash sigue) | **BLOQUEADO por seguridad** | npm audit + OSV (3 con CVSS ≥ 7), OWASP Dependency-Check (código 15) y Trivy (lodash HIGH y nginx CRITICAL). No pidió aprobación ni desplegó. Evidencia: `docs/evidencias/jenkins/produccion-18-bloqueo.md` |
+| **#19** | `be94cf9` (B: quita lodash y actualiza nginx a 1.30.8) | **SUCCESS**: todos los filtros en verde, **aprobado por `admin`**, desplegado sin corte | `/api/health` por Cloudflare → `version: be94cf9` (5/5). 4 instancias sanas en us-east-1a y 1b. Evidencia: `docs/evidencias/jenkins/produccion-19-correccion.md` |
+
+Hallazgo adicional que apareció en el #18: la imagen del frontend traía nginx 1.30.6 con CVE críticos. Se corrigió en `frontend/Dockerfile` (quitar `nginx-module-*` sin uso y `apk add --upgrade nginx`, antes de copiar la interfaz porque la actualización reemplaza `index.html`). Verificado: rutas 200, usuario 101, Trivy sin hallazgos.
+
+## 2. Hecho y verificado
+
+| Requisito | Estado | Evidencia |
 |---|---|---|
-| **React y Node.js** | Hecho | `frontend/src` (React 19, Vite, react-router; versiones exactas). Vitest 33 pruebas, Jest 307+6, Playwright **13/13** sobre la interfaz compilada (clon limpio) |
-| Recorrido de una operación hasta la BD | Hecho | `docs/INFORME_EVA4.md` §5.1 (comentar: `Carta.jsx` → API → `comentario.js` → RDS) |
-| Validación y autorización en la API | Hecho | zod + sesión/CSRF/rol/restaurante; fichas en `docs/PRUEBAS_ASVS.md` |
-| Repositorio: dependencias fijadas, pruebas, Jenkinsfile, script de despliegue | Hecho | `package-lock.json` y `frontend/package-lock.json`, `Jenkinsfile`, `infra/aws/despliegue.sh` |
-| Migraciones de PostgreSQL | Hecho | `db/migrations/` (001–004), se aplican al arrancar el backend |
-| Pipeline: pruebas, análisis de código y dependencias, compilación, despliegue; umbrales justificados; evidencia | Hecho | `docs/JENKINS.md`; etapa nueva «QA: interfaz React (Vitest + compilación + sin secretos en el paquete)» |
-| Script de despliegue (ambiente + versión, verificación, código de error, recursos previos) | Hecho (simulado) | `infra/aws/despliegue.sh`; **no probado contra AWS real** |
-| Credenciales: identidad de Jenkins en AWS, permisos, entrega de secretos | Hecho | `docs/JENKINS.md` |
-| Informe técnico en PDF con diagrama | Hecho | `docs/INFORME_TECNICO_EVA4.pdf`, `docs/diagrama-arquitectura.svg` (se regenera con `python scripts/generar-informe-pdf.py`) |
-| Guía reproducible (prerrequisitos, script, parámetros, ejemplo ficticio, versión, rollback) | Hecho | `docs/GUIA_REPRODUCIBLE.md` §8–§9 |
-| Seis pruebas ASVS con ficha | Hecho | `tests/funcionales/rubrica-asvs.test.js` (6/6) y `docs/PRUEBAS_ASVS.md`; sin defecto que corregir |
-| Aprobación manual de un integrante | Hecho | etapa `input` (admin o savka); cuenta `savka` creada en el Jenkins local y en `jenkins/casc.yaml` |
-| Script de continuidad (retirar y restituir un destino por el dominio) | Hecho (simulado) | `scripts/continuidad.sh`; **no ejecutado contra AWS real** |
-| RDS: respaldos 7 días, snapshot final, Multi-AZ opcional | Plantilla lista | `infra/aws/carta-digital-datos.yaml`, `infra/aws/actualizar-datos.sh`; **no aplicado en AWS** |
+| React + Node.js, recorrido hasta la BD | Hecho | `frontend/src`, `docs/INFORME_EVA4.md` §5.1; Vitest 33, Jest 313, Playwright 13 (clon limpio) |
+| RDS PostgreSQL **Multi-AZ**, privada, cifrada, 5432 solo desde el SG del backend | Hecho en AWS | `docs/evidencias/aws/rds-multiaz.md` (primaria 1a, réplica 1b, `PubliclyAccessible: false`, respaldo 7 días) |
+| ≥ 2 instancias en 2 AZ con ruta de salud | Hecho en AWS | 2 frontend + 2 backend sanos; `/salud` y `/api/health` |
+| Cloudflare como DNS/HTTPS | Hecho | `carta.academiafightclub.cl` responde 200 con la versión desplegada |
+| Continuidad al retirar un destino (por el dominio) | Hecho en AWS | `docs/evidencias/aws/continuidad.md`: 54 solicitudes, 0 errores, 0 s de interrupción (CSV incluido) |
+| Repositorio, pipeline, umbrales, aprobación manual | Hecho | `Jenkinsfile`, `docs/JENKINS.md`; builds #18 (bloqueo) y #19 (paso) |
+| Script de despliegue versionado (ambiente + versión, verificación, código de error) | Hecho y probado en AWS | `infra/aws/despliegue.sh` en el build #19: reemplazo escalonado y `servicio ACTIVO … version=be94cf9` |
+| Seis pruebas ASVS con ficha | Hecho | `tests/funcionales/rubrica-asvs.test.js` (6/6), `docs/PRUEBAS_ASVS.md` |
+| Informe técnico PDF con diagrama + guía reproducible | Hecho (falta regenerar con resultados finales) | `docs/INFORME_TECNICO_EVA4.pdf`, `docs/diagrama-arquitectura.svg`, `docs/GUIA_REPRODUCIBLE.md` |
+| Credenciales fuera de Git/paquete React | Hecho (revisión de logs reales pendiente, ver 3.6) | grep de secretos sobre `dist`, Gitleaks en verde en el #19 |
 
-## 2. Falta (necesita el laboratorio de AWS activo o decisiones del equipo)
+## 3. Falta (en este orden)
 
-1. **Activar RDS Multi-AZ** (obligatorio para el despliegue evaluado):
-   `MULTI_AZ=true bash infra/aws/actualizar-datos.sh` y guardar la salida de `aws rds describe-db-instances` (`MultiAZ: true`, `PubliclyAccessible: false`) y la regla del
-   Security Group (5432 solo desde el SG de la aplicación). Hacer una lectura/escritura con datos ficticios. La conmutación por error es opcional (`aws rds reboot-db-instance --force-failover`).
-2. **Dos ejecuciones de Jenkins con las mismas reglas** y sus dos commits:
-   - *Commit A (bloqueo):* un cambio que incumpla un control (p. ej. `npm i lodash@4.17.15` o una prueba de seguridad rota) en la rama `produccion`.
-     La pipeline debe quedar roja y omitir «Aprobación» y «Despliegue».
-   - *Commit B (corrección):* el arreglo; la pipeline pasa, un integrante aprueba, se despliega. Verificar `https://<dominio>/api/health` → `version` = commit B.
-   - Anotar ambos hashes, enlaces/capturas de las dos ejecuciones y completar la tabla final de `docs/PRUEBAS_ASVS.md`. Etiquetar la versión buena (`git tag v1.0.0`) para el rollback.
-3. **Primera ejecución real de `despliegue.sh`** y de la etapa de aprobación (hoy solo validadas por simulación y por el linter de Jenkins).
-4. **Demostración de continuidad:** `bash scripts/continuidad.sh https://<dominio-cloudflare>` con ambos destinos sanos; guardar el CSV de `reports/continuidad/` y el resumen.
-5. **Revisión de credenciales** en los registros de la pipeline reales (consola y `reports/`) tras la primera ejecución en AWS.
-6. **Regenerar el PDF** al terminar (`python scripts/generar-informe-pdf.py`) para incluir los hashes y resultados reales.
+1. ~~Terminar el build #19 y comprobar la versión por Cloudflare~~ — **hecho** (`be94cf9`).
+2. ~~Completar la tabla de `docs/PRUEBAS_ASVS.md`~~ — **hecho** (hashes, builds, aprobación y las ejecuciones previas que no cuentan).
+3. ~~Etiquetar la versión buena~~ — **hecho** localmente (`git tag v1.0.0 be94cf9`); falta subir la etiqueta. Opcional: ensayar el rollback de la guía (§9).
+4. **Subir a GitHub** `carta-digital-node` (commits y etiqueta `v1.0.0`) y decidir si se pone `qa` al día.
+5. **Actualizar el informe técnico y la guía** con lo aprendido (cuenta usada, `apk upgrade` de nginx, errores de Git Bash en Windows con `openssl`/`aws` y rutas `/tmp`) y **regenerar el PDF** (`python scripts/generar-informe-pdf.py`).
+6. **Revisar que no haya credenciales en los registros reales** (consola de los builds #18 y #19 y `reports/`).
+7. **Opcional:** conmutación por error de RDS (`aws rds reboot-db-instance --db-instance-identifier carta-digital-bd --force-failover`) y capturas de la consola de AWS.
 
-## 3. Pendientes operativos
+## 4. Pendientes operativos y de seguridad
 
-- **Push**: nada está en GitHub. `carta-digital-node` tiene todos estos commits (más `bccba3a`). Un push a `qa` o `produccion` dispara Jenkins y un despliegue en AWS: usar el laboratorio correcto y avisar a Savka.
-- **Cuenta `savka`**: la clave está en `~/.pnk_jenkins_savka` (equipo del desarrollador); entregársela a Savka por un canal privado. Al recrear Jenkins se necesita `JENKINS_SAVKA_PASSWORD`.
-- **Limpieza de ramas** (confirmar antes de borrar en GitHub): locales `entrega-completa-local`, `respaldo-pre-consolidacion` y `respaldo-mejoras-anterior` tienen commits que no están en otra rama
-  (6, 6 y 2); `origin/front-back-separados` no tiene commits propios, pero el manual de Savka y un comentario de `desplegar.sh` la mencionan. `qa` y `produccion` se conservan (las usa Jenkins).
-- Rotar credenciales expuestas (contraseña de Jenkins, claves de los administradores, `/tmp/opcion6.txt`).
-- Borrar la carta de prueba «Carta de prueba (persistencia)» de RestoPenka (desde el panel) y, tras la evaluación, el CNAME `carta` de `academiafightclub.cl` (`docs/REVERTIR_CAMBIOS_16NOV.md`).
-- Contenedores locales encendidos: `pnk-jenkins` (y los `pcstack-*`, que no son de este proyecto).
-- Fechas: entrega lunes 30/11 o lunes 7/12; examen 14/12; del 13 al 18/12 el profesor está en defensas de tesis.
+- **Rotar credenciales expuestas** (todas aparecieron en el chat o en logs): clave de Jenkins `admin`, claves de los administradores de la app (en la salida de `desplegar.sh` y en Secrets Manager), credenciales AWS del laboratorio (caducan solas) y `/tmp/opcion6.txt`.
+- **Costos:** Multi-AZ y las instancias consumen crédito mientras estén encendidas. Al terminar la evaluación: `bash infra/aws/destruir.sh` (borra la aplicación, no la base) y, si ya no se necesita, el stack `carta-digital-datos` a mano. Borrar después el CNAME `carta` (`docs/REVERTIR_CAMBIOS_16NOV.md`).
+- **Sesión del laboratorio:** las credenciales de esta cuenta caducan (~4 h desde que se copiaron). Para un redespliegue o una nueva corrida hay que copiar otras y volver a guardarlas en `~/.aws/credentials` y en Jenkins (`scripts/jenkins-aws.sh`).
+- **Cuenta `savka` de Jenkins:** entregar su clave por un canal privado.
+- **Limpieza de ramas** (confirmar antes de borrar en GitHub): locales `entrega-completa-local`, `respaldo-pre-consolidacion` y `respaldo-mejoras-anterior` tienen commits que no están en otra rama; `origin/front-back-separados` no tiene commits propios pero la mencionan el manual de Savka y `desplegar.sh`. `qa` y `produccion` se conservan. `qa` sigue en un commit viejo (`bdbb121`) y puede ponerse al día cuando se decida.
+- La carta «Carta de prueba (persistencia)» estaba en la base del stack de Savka; la base nueva está vacía, así que ya no aplica.
+- Archivos sueltos en el repo principal (fotos, .docx, `runbook.sh`) son de Matías.
 
-## 4. Notas
+## 5. Lecciones de hoy (para el informe)
 
-- La rama `react-migracion` ya se fusionó en `carta-digital-node` y se borró.
-- Se probó en un clon limpio de Git (`git -c core.autocrlf=false clone`), no en el árbol de trabajo de Windows (los saltos de línea CRLF rompen las pruebas de integridad SRI locales).
-- Las pruebas visuales de la interfaz React las cubre Playwright (13 flujos con capturas en `docs/evidencias/qa`, que se regeneran al correr los e2e); no se revisó a ojo cada pantalla.
+- Una prueba de seguridad puede fallar por la razón equivocada: se verificó en cada build **qué** etapa falló y por qué (#16 y #17 no valen como bloqueo).
+- El filtro de imágenes (Trivy) encontró un problema real y no relacionado (nginx); el pipeline hizo su trabajo y se corrigió en B.
+- `.git/info/exclude` es local: un archivo ignorado ahí no llega a GitHub ni a Jenkins aunque funcione en el equipo. La validación en clon limpio debe incluir **todas** las pruebas (Vitest incluido).
+- El linter de Jenkins no detecta errores de evaluación (`submitter` con variable); solo una ejecución real los muestra.

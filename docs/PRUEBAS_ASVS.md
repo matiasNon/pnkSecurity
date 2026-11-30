@@ -108,10 +108,20 @@ y `alondra@gmail.com` (cliente). Son datos ficticios del laboratorio.
 
 ## Relación defecto → commit → ejecución → versión (trazabilidad)
 
-Se completa con las dos ejecuciones de Jenkins (primera: la pipeline **bloquea** un commit que incumple un control; segunda: el commit corregido se
-despliega y la versión se verifica en `/api/health`). Ver `docs/PENDIENTE_EVA4.md` y la guía reproducible.
+Dos ejecuciones de Jenkins sobre la rama `produccion` con las mismas reglas (30/11/2026): en la primera la pipeline **bloquea** un commit que incumple
+un control; en la segunda el commit corregido pasa, un integrante lo aprueba, se despliega y la versión se verifica en `/api/health`.
 
-| Ejecución | Commit | Control | Resultado | Versión publicada |
+| Ejecución | Commit | Control que decide | Resultado | Versión publicada |
 |---|---|---|---|---|
-| 1 (bloqueo) | _por registrar_ | _por registrar_ | rojo; «Aprobación» y «Despliegue» omitidos | la anterior sigue activa |
-| 2 (corrección) | _por registrar_ | los mismos controles | verde, aprobado y desplegado | `/api/health` → `version` = commit |
+| 1 (bloqueo) | `1f99a29` (incluye `lodash` 4.17.15, agregado en `37bf509`) | ASVS V15 (componentes de terceros): npm audit + OSV con CVSS ≥ 7, OWASP Dependency-Check y Trivy (CVE de lodash en el backend y de nginx 1.30.6 en el frontend) | Jenkins `produccion` **#18: FAILURE**. «Aprobación» y «Despliegue» no se ejecutaron | La anterior siguió activa (no se cambió ninguna instancia) |
+| 2 (corrección) | `be94cf9` (quita lodash y actualiza nginx a 1.30.8) | Los mismos controles | Jenkins `produccion` **#19: SUCCESS**, aprobado por `admin`, despliegue escalonado sin corte | `https://carta.academiafightclub.cl/api/health` → `version: "be94cf9"` (5 de 5 solicitudes) |
+
+Evidencias: [`produccion-18-bloqueo.md`](evidencias/jenkins/produccion-18-bloqueo.md) y [`produccion-19-correccion.md`](evidencias/jenkins/produccion-19-correccion.md)
+(etapas y extracto de la consola), [`rds-multiaz.md`](evidencias/aws/rds-multiaz.md) y [`continuidad.md`](evidencias/aws/continuidad.md).
+
+**Ejecuciones previas que no cuentan como bloqueo (se registran por honestidad):** el #16 (`37bf509`) falló por un error de definición del `Jenkinsfile`
+(la directiva `input` no puede usar una variable de `environment`) y el #17 (`1497ebe`) por un archivo de pruebas del frontend que no se había subido
+a GitHub (`frontend/src/pruebas/setup.js`, oculto por una regla local de `.git/info/exclude`). Ninguno llegó a los filtros de seguridad.
+
+**Hallazgo adicional del bloqueo:** Trivy detectó CVE críticos en nginx 1.30.6 de la imagen del frontend, no relacionados con lodash. Se corrigió en
+`frontend/Dockerfile` (se quitan los `nginx-module-*` sin uso, que impedían actualizar, y se sube a nginx 1.30.8 antes de copiar la interfaz).
