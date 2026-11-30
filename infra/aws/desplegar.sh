@@ -43,11 +43,12 @@ echo "VPC $VPC  subredes ${SUBREDES[*]}"
 paso "3/5 Certificado HTTPS para el balanceador (ACM)"
 CERT=$(aws acm list-certificates --query "CertificateSummaryList[?DomainName=='carta-digital.local'].CertificateArn | [0]" --output text)
 if [ "$CERT" = "None" ] || [ -z "$CERT" ]; then
-  TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+  TMP=$(mktemp -d); command -v cygpath >/dev/null 2>&1 && TMP=$(cygpath -m "$TMP")   # Git Bash: rutas que entienda openssl/aws de Windows
+  trap 'rm -rf "$TMP"' EXIT
   # Autofirmado: sin dominio no hay CA publica. Con Cloudflare (modo Full) el visitante ve el certificado de Cloudflare.
-  openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout "$TMP/k.pem" -out "$TMP/c.pem" \
+  MSYS2_ARG_CONV_EXCL='/C=' openssl req -x509 -nodes -newkey rsa:2048 -days 365 -keyout "$TMP/k.pem" -out "$TMP/c.pem" \
     -subj "/C=CL/O=PNK Carta Digital/CN=carta-digital.local" -addext "subjectAltName=DNS:carta-digital.local" 2>/dev/null
-  CERT=$(aws acm import-certificate --certificate fileb://"$TMP/c.pem" --private-key fileb://"$TMP/k.pem" \
+  CERT=$(MSYS2_ARG_CONV_EXCL='fileb://' aws acm import-certificate --certificate fileb://"$TMP/c.pem" --private-key fileb://"$TMP/k.pem" \
     --tags Key=Proyecto,Value=carta-digital --query CertificateArn --output text)
   echo "Certificado importado: $CERT"
 else
