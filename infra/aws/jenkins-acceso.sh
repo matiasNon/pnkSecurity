@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Acceso al Jenkins de AWS (stack carta-jenkins). El puerto 443 esta cerrado por defecto: aqui se abre a UNA direccion y se vuelve a cerrar.
 #   bash infra/aws/jenkins-acceso.sh abrir [CIDR]     abre el 443 solo a ese CIDR (por defecto, tu IP publica actual /32)
+#   bash infra/aws/jenkins-acceso.sh cloudflare       abre el 443 SOLO a los rangos oficiales de Cloudflare (para usar un nombre con proxy, p. ej. jenkins.<dominio>)
 #   bash infra/aws/jenkins-acceso.sh cerrar           quita TODAS las reglas de entrada
 #   bash infra/aws/jenkins-acceso.sh estado           muestra quien tiene acceso y la direccion
 #   bash infra/aws/jenkins-acceso.sh clave <matias|savka>   imprime la clave de esa cuenta (Secrets Manager)
@@ -24,6 +25,15 @@ case "${1:-estado}" in
       echo "Abierto el 443 solo para $CIDR"
     fi
     echo "Direccion: $URL" ;;
+  cloudflare)
+    # Rangos IPv4 que publica Cloudflare (https://www.cloudflare.com/ips-v4). Cada linea se valida como CIDR antes de usarla.
+    LISTA=$(curl -fs https://www.cloudflare.com/ips-v4) || { echo "No se pudo leer la lista de rangos de Cloudflare"; exit 1; }
+    N=0
+    for c in $LISTA; do
+      [[ "$c" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$ ]] || { echo "Linea no valida en la lista, se omite: $c"; continue; }
+      if ! reglas | grep -qx "$c"; then aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 443 --cidr "$c" >/dev/null; N=$((N+1)); fi
+    done
+    echo "443 abierto a los rangos de Cloudflare ($N reglas nuevas). Quien entra por internet pasa por Cloudflare; el acceso directo a la IP queda solo para las IP que hayas abierto con 'abrir'." ;;
   cerrar)
     for c in $(reglas); do aws ec2 revoke-security-group-ingress --group-id "$SG" --protocol tcp --port 443 --cidr "$c" >/dev/null; echo "Cerrado para $c"; done
     echo "El 443 queda sin reglas de entrada." ;;
@@ -32,5 +42,5 @@ case "${1:-estado}" in
     aws secretsmanager get-secret-value --secret-id "$(salida $K)" --query SecretString --output text | python -c "import sys,json;print(json.load(sys.stdin)['password'])" ;;
   estado)
     echo "Direccion: $URL"; echo "Acceso al 443 permitido a:"; r=$(reglas); echo "${r:-  (nadie: cerrado)}" ;;
-  *) echo "Uso: bash infra/aws/jenkins-acceso.sh abrir [CIDR] | cerrar | estado | clave <matias|savka>"; exit 1;;
+  *) echo "Uso: bash infra/aws/jenkins-acceso.sh abrir [CIDR] | cloudflare | cerrar | estado | clave <matias|savka>"; exit 1;;
 esac

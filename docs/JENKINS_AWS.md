@@ -21,12 +21,19 @@ bash infra/aws/jenkins-crear.sh                    # crea el stack carta-jenkins
 bash infra/aws/jenkins-acceso.sh abrir             # abre el 443 solo a tu IP pública actual (/32)
 bash infra/aws/jenkins-acceso.sh abrir 203.0.113.7/32   # o a la IP de quien lo va a mirar
 bash infra/aws/jenkins-acceso.sh clave matias      # imprime la clave de la cuenta (Secrets Manager)
+bash infra/aws/jenkins-acceso.sh cloudflare        # abre el 443 solo a los rangos oficiales de Cloudflare (para usar un nombre con proxy)
 bash infra/aws/jenkins-acceso.sh estado            # dirección y quién tiene acceso
 bash infra/aws/jenkins-acceso.sh cerrar            # vuelve a cerrar el acceso
 bash infra/aws/jenkins-destruir.sh                 # borra el stack (instancia, IP, claves e historial de ese Jenkins)
 ```
 
 La dirección es `https://<IP fija>/` (la imprime `jenkins-crear.sh` y `jenkins-acceso.sh estado`). El navegador advierte del certificado autofirmado: es esperado.
+
+## Nombre con certificado válido (Cloudflare)
+
+1. En Cloudflare, DNS del dominio: registro **A** `jenkins` → IP fija del stack (`https://<IP>/`), con el **proxy activado** (nube naranja). El modo SSL de la zona debe ser *Full* (no *Full strict*), porque detrás hay un certificado autofirmado.
+2. `bash infra/aws/jenkins-acceso.sh cloudflare` abre el 443 a los rangos de Cloudflare. Quien visita ve el certificado válido de Cloudflare y el tráfico hasta la instancia sigue cifrado.
+3. Con esto Jenkins queda alcanzable desde internet y su login es la única barrera: usar claves de Secrets Manager, no abrir más de lo necesario y volver a `cerrar` al terminar.
 
 ## Qué hay que saber
 
