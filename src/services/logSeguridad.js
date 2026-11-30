@@ -8,12 +8,13 @@ const pino = require('pino');
 
 let logger = null;
 
-function iniciarLog(nivel) {
+// destino (opcional): flujo de escritura alternativo a stdout; lo usan las pruebas para capturar el registro.
+function iniciarLog(nivel, destino) {
   logger = pino({
     level: nivel,
     base: { app: 'pnk-carta' },
     timestamp: pino.stdTimeFunctions.isoTime,
-  });
+  }, destino);
   return logger;
 }
 
