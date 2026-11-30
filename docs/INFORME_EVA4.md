@@ -36,7 +36,7 @@ Detalle de cada pieza y de los comandos: `docs/GUIA_REPRODUCIBLE.md`. Detalle de
 | **Versión desplegada visible** | `GET /api/health` → `ambiente` y `version` (commit) | `src/app.js`, `docker-compose.aws.yml` |
 | **URL sin ID numérico** | `/restaurantes/africa-restobar`; el número da 404; slug validado con regex | sección 5 |
 | Reglas de negocio con pruebas | comentario vacío / > 1000, precio negativo, nombre vacío, bloqueo de login, dos cuentas del mismo rol | `docs/JENKINS.md`, `tests/` |
-| Alta disponibilidad | 2 ASG en 2 zonas, ALB con health checks, reemplazo escalonado de instancias, RDS con respaldos (Multi-AZ opcional) | sección 6 |
+| Alta disponibilidad | 2 ASG en 2 zonas, ALB con health checks, reemplazo escalonado de instancias, RDS **Multi-AZ** privada y cifrada, con respaldos de 7 días | sección 6 y 10 |
 | Identidad de Jenkins, permisos y entrega de credenciales | Credenciales del laboratorio en el volumen de Jenkins (permisos 600), contenedor desechable, permisos mínimos listados | `docs/JENKINS.md` |
 | Documentación reproducible | guía paso a paso con prerrequisitos y recursos previos | `docs/GUIA_REPRODUCIBLE.md` |
 
@@ -54,7 +54,8 @@ Detalle de cada pieza y de los comandos: `docs/GUIA_REPRODUCIBLE.md`. Detalle de
 
 **Prueba del script.** Se simuló con un `aws` y un `curl` falsos para recorrer todos los caminos sin tocar AWS: argumentos inválidos (1), sin credenciales (2), sin stack (2),
 servicio sano y versión correcta (0), versión distinta de la esperada (4), cambio de versión (una sola llamada a `update-stack`). No emite ningún comando de borrado.
-**Pendiente de probar contra AWS real** (requiere el laboratorio activo): se hará en la primera ejecución de la pipeline en `produccion`.
+**Probado contra AWS real el 30/11/2026:** lo ejecutó la pipeline en el build #19 de `produccion` (reemplazo escalonado de las 4 instancias y comprobación final
+`servicio ACTIVO | backend informa ambiente=prod version=be94cf9 | frontend /salud=200`). Ver sección 10.
 
 ## 5. Identificación del restaurante por nombre (slug)
 
@@ -78,8 +79,9 @@ servicio sano y versión correcta (0), versión distinta de la esperada (4), cam
 - **Aplicación:** 2 instancias de frontend y 2 de backend en dos zonas; el balanceador solo envía tráfico a destinos sanos. Si una instancia falla o se retira del grupo, el servicio sigue y el Auto Scaling la repone.
 - **Actualizaciones:** `actualizar.sh` reemplaza las instancias de a una y espera que la nueva esté sana antes de seguir.
 - **Base de datos:** RDS en un stack aparte; borrar y volver a desplegar la aplicación no la toca (demostrado el 16/11: misma RDS, datos intactos). Se agregaron:
-  respaldos automáticos de **7 días** (antes 1), **instantánea final** si el stack de datos se borra (`DeletionPolicy: Snapshot`) y **Multi-AZ opcional**
-  (`MULTI_AZ=true bash infra/aws/actualizar-datos.sh`). Multi-AZ no está activo por defecto porque duplica el costo del laboratorio; es una decisión consciente.
+  respaldos automáticos de **7 días** (antes 1), **instantánea final** si el stack de datos se borra (`DeletionPolicy: Snapshot`) y **Multi-AZ activo**
+  (`MULTI_AZ=true bash infra/aws/actualizar-datos.sh`): primaria en us-east-1a y réplica síncrona en us-east-1b, con conmutación automática. Es obligatoria para el despliegue
+  evaluado; duplica el costo de la base, por eso al terminar la evaluación se destruye la aplicación (`destruir.sh`). Evidencia en la sección 10.
 - **Límite conocido:** el laboratorio de AWS Academy tiene una sola cuenta y credenciales temporales; no se puede probar un permiso IAM dedicado para Jenkins.
 
 ## 7. Verificación realizada
@@ -91,7 +93,7 @@ servicio sano y versión correcta (0), versión distinta de la esperada (4), cam
 | Validación del `Jenkinsfile` con el linter de Jenkins | «successfully validated» |
 | Plantillas de CloudFormation | `cfn-lint` sin hallazgos |
 | nginx real con las nuevas rutas | slug válido 200; mayúsculas, `-malo`, `1 OR 1=1` y números 404; barra final 301 |
-| `despliegue.sh` | simulado (sección 4) |
+| `despliegue.sh` | simulado (sección 4) y **ejecutado contra AWS real** por la pipeline (build #19, sección 10) |
 
 ## 8. Hallazgo de la validación
 
@@ -101,8 +103,32 @@ y la segunda corrida pasó completa (13/13). Es justo el tipo de regresión que 
 
 ## 9. Pendientes y riesgos honestos
 
-- Primera ejecución real de la pipeline con la etapa de aprobación y de `despliegue.sh` contra AWS (requiere push a `produccion` y el laboratorio activo).
-- Crear la cuenta `savka` en Jenkins para que ambos integrantes puedan aprobar.
-- Rotar las credenciales que quedaron expuestas durante el desarrollo (contraseña de Jenkins, claves de los administradores).
+- Rotar las credenciales que quedaron expuestas durante el desarrollo (contraseña de Jenkins, claves de los administradores de la aplicación, credenciales temporales de AWS).
+- Entregar a Savka la clave de su cuenta de Jenkins (`savka`) por un canal privado.
 - Jenkins corre como root con `docker.sock` montado (aceptable en laboratorio; en un entorno real, agentes aislados).
-- El diagrama de arquitectura en PDF y el informe exportado a PDF siguen pendientes (ver `docs/PENDIENTE_EVA4.md`).
+- La demostración de continuidad se hizo con la sonda de `scripts/continuidad.sh` (1 solicitud por segundo, 54 solicitudes); no se probó la conmutación por error de RDS (`--force-failover`).
+- Jenkins corre en el equipo del desarrollador, así que sus URL (`localhost:8081`) no las puede abrir un tercero: la evidencia de las dos ejecuciones se adjunta como texto
+  (etapas y consola completa) en `docs/evidencias/jenkins/`.
+- Al terminar la evaluación hay que destruir la aplicación y la base para no consumir crédito, y quitar el CNAME `carta` de Cloudflare.
+
+## 10. Resultados en AWS (30/11/2026)
+
+El ambiente se recreó desde cero en la cuenta AWS Academy de Matías (la de Savka se quedó sin crédito) con `infra/aws/desplegar.sh`: **14 minutos**, dos stacks de CloudFormation
+(`carta-digital-datos` y `carta-digital`). Se accede por Cloudflare: `https://carta.academiafightclub.cl` (CNAME al balanceador, proxy activo, SSL «Full»).
+
+**Base de datos (RDS PostgreSQL 17.9)** — `docs/evidencias/aws/rds-multiaz.md`:
+`MultiAZ: true` (primaria us-east-1a, réplica us-east-1b), `PubliclyAccessible: false`, cifrada, respaldos de 7 días. El Security Group de la base solo permite el puerto 5432
+desde el Security Group del backend (sin rangos de IP).
+
+**Alta disponibilidad** — 2 instancias de frontend y 2 de backend en us-east-1a y us-east-1b, todas `healthy`. Demostración de continuidad por el dominio
+(`docs/evidencias/aws/continuidad.md`): se retiró un destino del balanceador durante 42 s con una sonda activa; **54 solicitudes, 0 errores, 0 s de interrupción**, versión constante.
+
+**Dos ejecuciones de la pipeline sobre `produccion` con las mismas reglas** (trazabilidad completa en `docs/PRUEBAS_ASVS.md`):
+
+| Ejecución | Commit | Resultado | Evidencia |
+|---|---|---|---|
+| #18 — bloqueo | `1f99a29` (con `lodash` 4.17.15) | FAILURE: npm audit + OSV (3 con CVSS ≥ 7), OWASP Dependency-Check y Trivy; «Aprobación» y «Despliegue» no se ejecutaron | `docs/evidencias/jenkins/produccion-18-bloqueo.md` y `produccion-18-consola.txt` |
+| #19 — corrección | `be94cf9` (sin lodash; nginx 1.30.8) | SUCCESS: todos los filtros, aprobación de `admin`, despliegue escalonado sin corte; `/api/health` → `version: be94cf9` | `docs/evidencias/jenkins/produccion-19-correccion.md` y `produccion-19-consola.txt` |
+
+Los builds #16 y #17 fallaron antes de llegar a los filtros de seguridad por errores propios (definición del `Jenkinsfile` y un archivo de pruebas sin subir) y no cuentan como el bloqueo.
+El bloqueo destapó además CVE críticos de nginx en la imagen del frontend (no relacionados con lodash), que se corrigieron en el mismo commit de corrección.

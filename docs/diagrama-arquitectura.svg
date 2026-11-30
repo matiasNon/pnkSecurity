@@ -65,13 +65,13 @@
   <text x="355" y="374" text-anchor="middle" class="t h">RDS PostgreSQL 17</text>
   <text x="355" y="392" text-anchor="middle" class="s">primaria · privada · cifrada</text>
   <text x="355" y="408" text-anchor="middle" class="s">TLS · sin acceso público</text>
-  <rect class="caja" x="760" y="350" width="190" height="80" style="fill:#f0fdf4;stroke:#16a34a;stroke-dasharray:6 4"/>
-  <text x="855" y="374" text-anchor="middle" class="t h">RDS réplica Multi-AZ*</text>
+  <rect class="caja" x="760" y="350" width="190" height="80" style="fill:#f0fdf4;stroke:#16a34a"/>
+  <text x="855" y="374" text-anchor="middle" class="t h">RDS réplica Multi-AZ</text>
   <text x="855" y="392" text-anchor="middle" class="s">standby síncrono · conmutación</text>
   <text x="855" y="408" text-anchor="middle" class="s">automática</text>
   <path class="l" d="M355,320 L355,350"/><text x="400" y="340" class="s">:5432 (solo desde el SG del backend)</text>
   <path class="l" d="M855,320 L855,350" style="stroke-dasharray:5 4"/>
-  <path class="ld" d="M450,392 L760,392"/><text x="605" y="384" text-anchor="middle" class="s">replicación síncrona*</text>
+  <path class="ld" d="M450,392 L760,392"/><text x="605" y="384" text-anchor="middle" class="s">replicación síncrona</text>
 
   <!-- Servicios compartidos -->
   <rect class="caja" x="30" y="470" width="300" height="70" style="fill:#f0fdf4;stroke:#16a34a"/>
@@ -95,5 +95,5 @@
   <text x="785" y="604" text-anchor="middle" class="t h">CloudFormation + Auto Scaling</text>
   <text x="785" y="622" text-anchor="middle" class="s">reemplazo escalonado de instancias · verifica /api/health</text>
   <path class="l" d="M200,612 L260,612"/><path class="l" d="M540,612 L600,612"/>
-  <text x="500" y="676" text-anchor="middle" class="s">* Multi-AZ de RDS: se activa con infra/aws/actualizar-datos.sh (MULTI_AZ=true). Línea discontinua = componente adicional / opcional.</text>
+  <text x="500" y="676" text-anchor="middle" class="s">Multi-AZ de RDS activo (infra/aws/actualizar-datos.sh, MULTI_AZ=true): primaria en la zona A y réplica síncrona en la zona B. Línea discontinua = réplica / replicación.</text>
 </svg>
