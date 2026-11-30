@@ -8,8 +8,9 @@ Documento corto para retomar sin releer la conversación. Historial detallado: `
 - **Jenkins local** (`pnk-jenkins`, :8081): job `carta-digital` **desactivado** (evita despliegues en paralelo). Guarda el historial de #18 (bloqueo) y #19 (corrección). Reactivar: botón *Enable* del job.
 - **Producción desplegada desde AWS Jenkins**: `produccion` #3 SUCCESS (seis filtros + aprobación humana), versión `83c6df8`, `https://carta.academiafightclub.cl/api/health` → 200, dos backends sanos.
 - **Correo funcionando**: `infra/aws/jenkins-correo.sh` se ejecutó con éxito (llegó el correo de prueba a `matias.nonque@inacapmail.cl`). Remitente: cuenta Gmail con contraseña de aplicación (guardada solo dentro de Jenkins). Destinatario en `$SECRETOS/notify_email` (no está en el repo, que es público).
-- **GitHub** (`carta-digital-node` y `qa` en `fc5ac50` + corrección posterior): trae los avisos por correo del `Jenkinsfile` y el workflow `.github/workflows/jenkins.yml`.
-- `produccion` en GitHub sigue en `83c6df8` (sin los avisos por correo todavía).
+- **GitHub**: `carta-digital-node` y `qa` en `c0ae959` (avisos por correo en el `Jenkinsfile`, workflow `.github/workflows/jenkins.yml`, corrección de la prueba `estado.test.js`). `produccion` sigue en `83c6df8` (sin los avisos todavía).
+- **Estado de los builds al cerrar la sesión (30/11 ~19:00)**: `qa` #4 estaba EN CURSO (commit `c0ae959`; debe terminar en verde y mandar correo de resultado; el #3 había fallado por la prueba intermitente ya corregida). `produccion` #4 estaba **esperando aprobación con el commit viejo `83c6df8`** (el mismo que ya está en producción): **no aprobarlo; abortarlo** (botón *Abortar*). Producción real no cambia con eso.
+- **Comprobar al retomar**: `https://carta.academiafightclub.cl/api/health` → `"version":"83c6df8"` (o la nueva si se despliega otra), y el correo de `qa` #4 en la bandeja (y en spam).
 
 ## Pendiente, en orden
 
