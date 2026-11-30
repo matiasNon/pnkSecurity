@@ -142,7 +142,7 @@ El bloqueo destapó además CVE críticos de nginx en la imagen del frontend (no
 
 La pipeline se trasladó a un **Jenkins en AWS**, con el mismo `Jenkinsfile`, los mismos plugins y la misma configuración (Configuration as Code) que el local, y las mismas
 cuentas aprobadoras (`matias` y `savka`). Se crea con `infra/aws/jenkins-crear.sh` (stack `carta-jenkins`, una EC2 `t3.large` con disco cifrado). El Jenkins local quedó con
-el job desactivado, conservando el historial de #18 y #19, para que nunca desplieguen los dos a la vez.
+el job desactivado y luego se retiró (contenedor detenido); el historial de #18 y #19 queda como evidencia en `docs/evidencias/jenkins/` y en las capturas.
 
 **Dirección:** `https://jenkins.academiafightclub.cl` (registro A en Cloudflare con proxy hacia la IP fija; Cloudflare presenta un certificado válido y el tramo hasta la
 instancia también va cifrado). El Security Group solo abre el 443 a los rangos oficiales de Cloudflare y a IP concretas (`infra/aws/jenkins-acceso.sh`); SSH y el puerto 8080

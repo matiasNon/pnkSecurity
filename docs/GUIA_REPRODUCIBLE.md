@@ -69,9 +69,9 @@ Detalle y capturas: `docs/CLOUDFLARE.md`.
 
 ## 6. Levantar Jenkins y desplegar por pipeline
 
-Hay dos formas con la misma pipeline (`Jenkinsfile`) y las mismas cuentas (`matias` y `savka`). Usar **una sola a la vez** para desplegar.
+La pipeline corre en el **Jenkins en AWS** (6a). El Jenkins local (6b) se usó hasta el 30/11 y quedó retirado; se deja la receta solo como respaldo.
 
-### 6a. Jenkins en AWS (la que se usa desde el 30/11)
+### 6a. Jenkins en AWS (el que se usa)
 
 ```bash
 bash infra/aws/jenkins-crear.sh                 # stack carta-jenkins: EC2 con Jenkins, sin claves de AWS (usa el rol de la instancia); 8-12 min
@@ -83,7 +83,7 @@ bash infra/aws/jenkins-correo.sh                # opcional, una vez: avisos por 
 Para que GitHub Actions muestre el resultado: crear un token de API en Jenkins (*usuario → Security → API Token*) y guardarlo en el repositorio
 (`gh secret set JENKINS_USER --body matias` y `gh secret set JENKINS_TOKEN`). Detalle en `docs/JENKINS_AWS.md`.
 
-### 6b. Jenkins local (Docker)
+### 6b. Jenkins local (Docker, retirado; solo respaldo)
 
 ```bash
 docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build    # http://localhost:8081, usuarios matias y savka

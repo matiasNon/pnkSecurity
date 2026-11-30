@@ -6,7 +6,7 @@ Documento corto para retomar sin releer la conversación. Historial: `docs/TRASP
 ## Estado
 
 - **Jenkins oficial = AWS**: `https://jenkins.academiafightclub.cl` (cuentas `matias` y `savka`; claves: `bash infra/aws/jenkins-acceso.sh clave <usuario>`). Guía: `docs/JENKINS_AWS.md`.
-- **Jenkins local** (`pnk-jenkins`, :8081): job desactivado; conserva #18 (bloqueo) y #19 (corrección) para mostrarlos en la defensa.
+- **Jenkins local: retirado** (30/11). Contenedor `pnk-jenkins` detenido y sin reinicio automático; su volumen `pnk-jenkins_jenkins_home` queda como respaldo del historial de #18/#19 (evidencia ya en `docs/evidencias/jenkins/` y en el PDF). Borrarlo al terminar la evaluación: `docker rm pnk-jenkins && docker volume rm pnk-jenkins_jenkins_home`.
 - **Producción**: `produccion` #5 SUCCESS, aprobado por `matias`; `https://carta.academiafightclub.cl/api/health` → `version: f03b3da`.
 - **Correo**: funcionando (Gmail con contraseña de aplicación → `matias.nonque@inacapmail.cl`). Desde el commit `26222db` los correos son HTML con tabla de controles y botones.
 - **GitHub Actions**: secrets `JENKINS_USER`/`JENKINS_TOKEN` creados; el workflow quedó verde en `qa` y en `produccion` #5.

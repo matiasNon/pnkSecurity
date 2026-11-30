@@ -57,12 +57,9 @@ script versionado que invoca Jenkins (verifica servicio y versión, códigos de 
 retirar un destino del balanceador.
 
 ## Pipeline Jenkins
-Dos Jenkins con la misma configuración y las mismas cuentas (`matias` y `savka`): el **local** (principal) y uno **en AWS** que se levanta bajo demanda para mostrarlo en vivo
-(`infra/aws/jenkins-crear.sh`, acceso por HTTPS cerrado por defecto; ver [docs/JENKINS_AWS.md](docs/JENKINS_AWS.md)).
-Ramas: `carta-digital-node` (desarrollo), `qa` y `produccion`; solo `produccion` despliega.
-Lint + SAST → Vitest y compilación de la interfaz → Jest/Supertest + Playwright → filtro de seguridad (Gitleaks, npm audit + OSV,
-librerías deprecadas, OWASP Dependency-Check, Trivy, OWASP ZAP) → **aprobación de un integrante** (`matias` o `savka`) → despliegue.
-Si una etapa falla, el despliegue se omite y producción conserva la versión anterior.
+La pipeline corre en un **Jenkins en AWS** (`https://jenkins.academiafightclub.cl`, cuentas `matias` y `savka`), creado con `infra/aws/jenkins-crear.sh`;
+el acceso por HTTPS está cerrado por defecto y se abre con `infra/aws/jenkins-acceso.sh`. Ver [docs/JENKINS_AWS.md](docs/JENKINS_AWS.md).
+El Jenkins local (Docker) se usó hasta el 30/11 (builds #18 y #19, cuya evidencia está en `docs/evidencias/jenkins/`) y quedó retirado.
 
 ```bash
 JENKINS_ADMIN_PASSWORD=... JENKINS_SAVKA_PASSWORD=... docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build   # http://localhost:8081
