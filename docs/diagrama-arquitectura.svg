@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="f" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <style>
+      .caja{fill:#fff;stroke:#334155;stroke-width:1.5;rx:8}
+      .az{fill:#f1f5f9;stroke:#64748b;stroke-width:1.5;stroke-dasharray:6 4;rx:10}
+      .t{fill:#0f172a} .s{fill:#475569;font-size:11.5px} .h{font-weight:700;font-size:14px}
+      .l{stroke:#334155;stroke-width:1.6;fill:none;marker-end:url(#f)}
+      .ld{stroke:#64748b;stroke-width:1.4;fill:none;stroke-dasharray:5 4;marker-end:url(#f)}
+    </style>
+  </defs>
+  <rect width="1000" height="700" fill="#ffffff"/>
+  <text x="500" y="26" text-anchor="middle" class="t h" font-size="17">Carta digital PNK — arquitectura (React + Node.js + RDS PostgreSQL en AWS)</text>
+
+  <!-- Usuario y Cloudflare -->
+  <rect class="caja" x="30" y="60" width="150" height="60"/><text x="105" y="86" text-anchor="middle" class="t h">Navegador</text><text x="105" y="104" text-anchor="middle" class="s">usuario / administrador</text>
+  <rect class="caja" x="250" y="50" width="230" height="80" style="fill:#fff7ed;stroke:#ea580c"/>
+  <text x="365" y="74" text-anchor="middle" class="t h">Cloudflare (proxy, nube naranja)</text>
+  <text x="365" y="92" text-anchor="middle" class="s">DNS: CNAME carta → DNS del ALB</text>
+  <text x="365" y="108" text-anchor="middle" class="s">HTTPS al visitante · modo SSL «Full»</text>
+  <path class="l" d="M180,90 L250,90"/><text x="215" y="82" text-anchor="middle" class="s">HTTPS</text>
+
+  <!-- ALB -->
+  <rect class="caja" x="545" y="50" width="280" height="80" style="fill:#eff6ff;stroke:#2563eb"/>
+  <text x="685" y="74" text-anchor="middle" class="t h">Application Load Balancer</text>
+  <text x="685" y="92" text-anchor="middle" class="s">HTTPS :443 (cert. ACM) · HTTP → 301</text>
+  <text x="685" y="108" text-anchor="middle" class="s">/api/*, /uploads/* → backend · resto → frontend</text>
+  <text x="685" y="122" text-anchor="middle" class="s">health: /salud (front) · /api/health (back)</text>
+  <path class="l" d="M480,90 L560,90"/><text x="520" y="82" text-anchor="middle" class="s">HTTPS</text>
+
+  <!-- Zonas -->
+  <rect class="az" x="30" y="180" width="440" height="270"/><text x="46" y="202" class="t h">Zona de disponibilidad A (us-east-1a)</text>
+  <rect class="az" x="530" y="180" width="440" height="270"/><text x="546" y="202" class="t h">Zona de disponibilidad B (us-east-1b)</text>
+
+  <!-- AZ A -->
+  <rect class="caja" x="50" y="220" width="190" height="100"/>
+  <text x="145" y="242" text-anchor="middle" class="t h">Frontend (EC2)</text>
+  <text x="145" y="260" text-anchor="middle" class="s">nginx :8080 sirve la interfaz</text>
+  <text x="145" y="276" text-anchor="middle" class="s"><tspan font-weight="700">React 19</tspan> compilada con Vite</text>
+  <text x="145" y="292" text-anchor="middle" class="s">ASG frontend (min 2)</text>
+  <rect class="caja" x="260" y="220" width="190" height="100"/>
+  <text x="355" y="242" text-anchor="middle" class="t h">Backend (EC2)</text>
+  <text x="355" y="260" text-anchor="middle" class="s"><tspan font-weight="700">Node.js + Express</tspan> :3000</text>
+  <text x="355" y="276" text-anchor="middle" class="s">valida y autoriza (sesión, CSRF, rol)</text>
+  <text x="355" y="292" text-anchor="middle" class="s">ASG backend (min 2)</text>
+
+  <!-- AZ B -->
+  <rect class="caja" x="550" y="220" width="190" height="100"/>
+  <text x="645" y="242" text-anchor="middle" class="t h">Frontend (EC2)</text>
+  <text x="645" y="260" text-anchor="middle" class="s">nginx :8080 · React compilada</text>
+  <text x="645" y="292" text-anchor="middle" class="s">ASG frontend</text>
+  <rect class="caja" x="760" y="220" width="190" height="100"/>
+  <text x="855" y="242" text-anchor="middle" class="t h">Backend (EC2)</text>
+  <text x="855" y="260" text-anchor="middle" class="s">Node.js + Express :3000</text>
+  <text x="855" y="292" text-anchor="middle" class="s">ASG backend</text>
+
+  <!-- ALB a destinos -->
+  <path class="l" d="M640,130 L640,160 L145,160 L145,220"/>
+  <path class="l" d="M660,130 L660,168 L645,168 L645,220"/>
+  <path class="l" d="M700,130 L700,172 L355,172 L355,220"/>
+  <path class="l" d="M720,130 L720,176 L855,176 L855,220"/>
+
+  <!-- Datos -->
+  <rect class="caja" x="260" y="350" width="190" height="80" style="fill:#f0fdf4;stroke:#16a34a"/>
+  <text x="355" y="374" text-anchor="middle" class="t h">RDS PostgreSQL 17</text>
+  <text x="355" y="392" text-anchor="middle" class="s">primaria · privada · cifrada</text>
+  <text x="355" y="408" text-anchor="middle" class="s">TLS · sin acceso público</text>
+  <rect class="caja" x="760" y="350" width="190" height="80" style="fill:#f0fdf4;stroke:#16a34a;stroke-dasharray:6 4"/>
+  <text x="855" y="374" text-anchor="middle" class="t h">RDS réplica Multi-AZ*</text>
+  <text x="855" y="392" text-anchor="middle" class="s">standby síncrono · conmutación</text>
+  <text x="855" y="408" text-anchor="middle" class="s">automática</text>
+  <path class="l" d="M355,320 L355,350"/><text x="400" y="340" class="s">:5432 (solo desde el SG del backend)</text>
+  <path class="l" d="M855,320 L855,350" style="stroke-dasharray:5 4"/>
+  <path class="ld" d="M450,392 L760,392"/><text x="605" y="384" text-anchor="middle" class="s">replicación síncrona*</text>
+
+  <!-- Servicios compartidos -->
+  <rect class="caja" x="30" y="470" width="300" height="70" style="fill:#f0fdf4;stroke:#16a34a"/>
+  <text x="180" y="494" text-anchor="middle" class="t h">EFS (fotos subidas)</text>
+  <text x="180" y="512" text-anchor="middle" class="s">montado por los backends de ambas zonas</text>
+  <rect class="caja" x="350" y="470" width="300" height="70" style="fill:#f0fdf4;stroke:#16a34a"/>
+  <text x="500" y="494" text-anchor="middle" class="t h">Secrets Manager</text>
+  <text x="500" y="512" text-anchor="middle" class="s">claves de BD, sesión y administradores</text>
+  <rect class="caja" x="670" y="470" width="300" height="70" style="fill:#f8fafc;stroke:#94a3b8"/>
+  <text x="820" y="494" text-anchor="middle" class="t h">Supabase</text>
+  <text x="820" y="512" text-anchor="middle" class="s">no se usa: toda la persistencia está en RDS</text>
+
+  <!-- CI/CD -->
+  <rect class="caja" x="30" y="580" width="170" height="64"/><text x="115" y="606" text-anchor="middle" class="t h">GitHub</text><text x="115" y="624" text-anchor="middle" class="s">ramas qa y produccion</text>
+  <rect class="caja" x="260" y="570" width="280" height="84" style="fill:#faf5ff;stroke:#7c3aed"/>
+  <text x="400" y="592" text-anchor="middle" class="t h">Jenkins (pipeline)</text>
+  <text x="400" y="610" text-anchor="middle" class="s">lint/SAST · pruebas · filtros OWASP/MITRE</text>
+  <text x="400" y="626" text-anchor="middle" class="s">bloqueo si falla · aprobación manual</text>
+  <text x="400" y="642" text-anchor="middle" class="s">invoca infra/aws/despliegue.sh</text>
+  <rect class="caja" x="600" y="580" width="370" height="64" style="fill:#eff6ff;stroke:#2563eb"/>
+  <text x="785" y="604" text-anchor="middle" class="t h">CloudFormation + Auto Scaling</text>
+  <text x="785" y="622" text-anchor="middle" class="s">reemplazo escalonado de instancias · verifica /api/health</text>
+  <path class="l" d="M200,612 L260,612"/><path class="l" d="M540,612 L600,612"/>
+  <text x="500" y="676" text-anchor="middle" class="s">* Multi-AZ de RDS: se activa con infra/aws/actualizar-datos.sh (MULTI_AZ=true). Línea discontinua = componente adicional / opcional.</text>
+</svg>

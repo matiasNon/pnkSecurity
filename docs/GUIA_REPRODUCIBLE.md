@@ -94,7 +94,52 @@ Las cuentas de Jenkins y cómo se guardan las credenciales de AWS: `docs/JENKINS
 | Los datos sobreviven | crear una carta en el panel, correr la sección 4 y comprobar que sigue ahí |
 | Dos cuentas del mismo rol no se ven entre sí | `admin@gmail.com` (súper admin) elige restaurante; `admin.bahia@gmail.com` solo ve La Bahía (404 en los demás): `tests/funcionales/admin.test.js` |
 
-## 8. Códigos de salida de `infra/aws/despliegue.sh`
+## 8. Ejemplo de ejecución del script (valores ficticios) y comprobación de la versión
+
+```bash
+# Desplegar la rama 'produccion' en el ambiente de producción, exigiendo que quede corriendo el commit 3f9c2ab:
+COMMIT_ESPERADO=3f9c2ab bash infra/aws/despliegue.sh produccion produccion
+
+# Salida esperada (resumida):
+# == Despliegue: ambiente=produccion version=produccion stack=carta-digital capas=[backend frontend] region=us-east-1
+#    OK: credenciales, stack carta-digital (UPDATE_COMPLETE), stack carta-digital-datos, Auto Scaling y balanceador carta-digital-alb-123456789.us-east-1.elb.amazonaws.com
+# == El ambiente ya apunta a 'produccion'
+# == Reemplazando instancias (sin cortar el servicio)
+#    servicio ACTIVO | backend informa ambiente=prod version=3f9c2ab | frontend /salud=200
+# DESPLIEGUE OK: ambiente=produccion version=produccion commit=3f9c2ab https://carta-digital-alb-123456789.us-east-1.elb.amazonaws.com
+echo $?     # 0
+
+# Comprobar la versión publicada desde el dominio de prueba (debe coincidir con el commit del build de Jenkins):
+curl -s https://carta.ejemplo.cl/api/health
+# {"estado":"ok","servicio":"backend","ambiente":"prod","version":"3f9c2ab"}
+```
+
+| Parámetro | Valor | Significado |
+|---|---|---|
+| 1.º argumento | `produccion` o `pruebas` | elige el stack de CloudFormation (`carta-digital` o `carta-digital-pruebas`) |
+| 2.º argumento | rama o etiqueta de Git | versión que se despliega |
+| 3.º argumento (opcional) | `backend`, `frontend` | capas a actualizar (por defecto ambas) |
+| `COMMIT_ESPERADO` (variable) | commit corto | si `/api/health` informa otro commit, termina con código 4 |
+| `AWS_REGION` (variable) | `us-east-1` | región |
+
+## 9. Volver a la versión anterior (rollback)
+
+Cada versión que llega a producción se marca con una **etiqueta** de Git (las instancias clonan una rama o etiqueta, no un commit suelto).
+
+```bash
+# Al publicar una versión buena (una vez, desde el repositorio):
+git tag v1.0.0 3f9c2ab && git push origin v1.0.0
+
+# Si la versión nueva falla, volver a la etiqueta anterior (con las credenciales del laboratorio activas):
+COMMIT_ESPERADO=$(git rev-parse --short v1.0.0) bash infra/aws/despliegue.sh produccion v1.0.0
+curl -s https://carta.ejemplo.cl/api/health      # "version" debe ser la de v1.0.0
+```
+
+- El script apunta el stack a `v1.0.0`, reemplaza las instancias de a una (sin cortar el servicio) y verifica la versión; si algo falla, devuelve un código distinto de 0.
+- **La base de datos no se toca**: está en su propio stack y volver de versión no borra datos. Las migraciones (`db/migrations/`, se aplican al arrancar el backend con `AUTO_MIGRATE`) **no se revierten solas**: si una versión nueva agregó una migración, la versión anterior corre contra el esquema ya migrado.
+- Después de resolver el problema, el siguiente despliegue desde Jenkins (`despliegue.sh produccion produccion`) vuelve a apuntar el ambiente a la rama `produccion`.
+
+## 10. Códigos de salida de `infra/aws/despliegue.sh`
 
 | Código | Significado | Qué hacer |
 |---|---|---|
@@ -104,7 +149,7 @@ Las cuentas de Jenkins y cómo se guardan las credenciales de AWS: `docs/JENKINS
 | 3 | falló el despliegue (no se pudo apuntar a la versión o las instancias no quedaron sanas) | revisar CloudFormation y Auto Scaling |
 | 4 | el servicio no está activo o corre otra versión | ver `/api/health` y los logs de las instancias |
 
-## 9. Problemas frecuentes
+## 11. Problemas frecuentes
 
 | Síntoma | Causa | Solución |
 |---|---|---|
