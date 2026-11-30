@@ -37,7 +37,7 @@ Detalle de cada pieza y de los comandos: `docs/GUIA_REPRODUCIBLE.md`. Detalle de
 | **URL sin ID numérico** | `/restaurantes/africa-restobar`; el número da 404; slug validado con regex | sección 5 |
 | Reglas de negocio con pruebas | comentario vacío / > 1000, precio negativo, nombre vacío, bloqueo de login, dos cuentas del mismo rol | `docs/JENKINS.md`, `tests/` |
 | Alta disponibilidad | 2 ASG en 2 zonas, ALB con health checks, reemplazo escalonado de instancias, RDS **Multi-AZ** privada y cifrada, con respaldos de 7 días | sección 6 y 10 |
-| Identidad de Jenkins, permisos y entrega de credenciales | Credenciales del laboratorio en el volumen de Jenkins (permisos 600), contenedor desechable, permisos mínimos listados | `docs/JENKINS.md` |
+| Identidad de Jenkins, permisos y entrega de credenciales | Jenkins en AWS: **rol de la instancia** (`LabInstanceProfile` → `LabRole`), sin claves de AWS guardadas; secretos de la aplicación a Node.js vía Secrets Manager; ninguna clave en Git, en el paquete React ni en los registros (ver sección 11) | `docs/JENKINS_AWS.md`, `docs/JENKINS.md` |
 | Documentación reproducible | guía paso a paso con prerrequisitos y recursos previos | `docs/GUIA_REPRODUCIBLE.md` |
 
 ## 4. Script de despliegue
@@ -107,8 +107,13 @@ y la segunda corrida pasó completa (13/13). Es justo el tipo de regresión que 
 - Entregar a Savka la clave de su cuenta de Jenkins (`savka`) por un canal privado.
 - Jenkins corre como root con `docker.sock` montado (aceptable en laboratorio; en un entorno real, agentes aislados).
 - La demostración de continuidad se hizo con la sonda de `scripts/continuidad.sh` (1 solicitud por segundo, 54 solicitudes); no se probó la conmutación por error de RDS (`--force-failover`).
-- Jenkins corre en el equipo del desarrollador, así que sus URL (`localhost:8081`) no las puede abrir un tercero: la evidencia de las dos ejecuciones se adjunta como texto
-  (etapas y consola completa) en `docs/evidencias/jenkins/`.
+- Las ejecuciones #18 y #19 se hicieron en el Jenkins local (`localhost:8081`, que un tercero no puede abrir): su evidencia se adjunta como texto (etapas y consola completa)
+  en `docs/evidencias/jenkins/`. Desde el 30/11 la pipeline corre en el **Jenkins en AWS**, cuyas ejecuciones sí tienen enlace público (sección 11).
+- **Permisos de Jenkins en AWS:** usa `LabRole`, el único rol que permite AWS Academy, y es más amplio de lo necesario (no se pueden crear roles IAM en el laboratorio).
+  `despliegue.sh` solo llama a `sts:GetCallerIdentity`, `cloudformation:DescribeStacks` y `cloudformation:UpdateStack` sobre el stack `carta-digital`. En una cuenta real
+  se usaría un rol propio con esas tres acciones más `iam:PassRole` hacia un **rol de servicio de CloudFormation** que tenga los permisos sobre la plantilla de lanzamiento
+  y los grupos de Auto Scaling; así Jenkins no tendría permisos directos sobre EC2 ni sobre la base.
+- Jenkins en AWS queda alcanzable por internet a través de Cloudflare mientras el acceso esté abierto; su login es la barrera. Se cierra con `infra/aws/jenkins-acceso.sh cerrar`.
 - Al terminar la evaluación hay que destruir la aplicación y la base para no consumir crédito, y quitar el CNAME `carta` de Cloudflare.
 
 ## 10. Resultados en AWS (30/11/2026)
@@ -133,9 +138,38 @@ desde el Security Group del backend (sin rangos de IP).
 Los builds #16 y #17 fallaron antes de llegar a los filtros de seguridad por errores propios (definición del `Jenkinsfile` y un archivo de pruebas sin subir) y no cuentan como el bloqueo.
 El bloqueo destapó además CVE críticos de nginx en la imagen del frontend (no relacionados con lodash), que se corrigieron en el mismo commit de corrección.
 
-## 11. Jenkins en AWS (opcional, para verlo en vivo)
+## 11. Jenkins en AWS (pipeline oficial desde el 30/11/2026)
 
-Además del Jenkins local (con el historial de los builds #18 y #19) existe un **Jenkins en AWS** con la misma configuración y las mismas cuentas (`matias` y `savka`), que se crea con
-`infra/aws/jenkins-crear.sh` (stack `carta-jenkins`, una EC2 `t3.large`). Decisiones de seguridad: **no guarda ninguna clave de AWS** (despliega con el rol del laboratorio; comprobado el 30/11:
-`aws sts get-caller-identity` devuelve `assumed-role/LabRole/...` con un `aws_credentials` vacío), las claves de las cuentas las genera Secrets Manager, el acceso es solo por **HTTPS** (nginx,
-certificado autofirmado) y el puerto 443 está **cerrado por defecto**: se abre únicamente a una IP concreta con `infra/aws/jenkins-acceso.sh` y se vuelve a cerrar. Detalle y límites en `docs/JENKINS_AWS.md`.
+La pipeline se trasladó a un **Jenkins en AWS**, con el mismo `Jenkinsfile`, los mismos plugins y la misma configuración (Configuration as Code) que el local, y las mismas
+cuentas aprobadoras (`matias` y `savka`). Se crea con `infra/aws/jenkins-crear.sh` (stack `carta-jenkins`, una EC2 `t3.large` con disco cifrado). El Jenkins local quedó con
+el job desactivado, conservando el historial de #18 y #19, para que nunca desplieguen los dos a la vez.
+
+**Dirección:** `https://jenkins.academiafightclub.cl` (registro A en Cloudflare con proxy hacia la IP fija; Cloudflare presenta un certificado válido y el tramo hasta la
+instancia también va cifrado). El Security Group solo abre el 443 a los rangos oficiales de Cloudflare y a IP concretas (`infra/aws/jenkins-acceso.sh`); SSH y el puerto 8080
+de Jenkins no se publican nunca.
+
+**Identidad y credenciales**
+- **AWS:** la instancia usa el perfil `LabInstanceProfile` (rol `LabRole`) por IMDSv2. Jenkins **no guarda ninguna clave de AWS**: el contenedor del AWS CLI del despliegue toma
+  las credenciales temporales del rol. Comprobado: `aws sts get-caller-identity` → `assumed-role/LabRole/i-…`. Límite: ver sección 9.
+- **Cuentas de Jenkins:** las claves de `matias` y `savka` las genera AWS Secrets Manager al crear el stack; no pasan por Git ni por el user-data.
+- **Secretos de la aplicación (Node.js):** la base y la sesión se leen de Secrets Manager en el arranque de cada instancia del backend (rol de la instancia); no están en Git,
+  ni en el paquete React (la pipeline lo verifica con `grep` sobre `frontend/dist`), ni en los registros del pipeline (revisados: las consolas archivadas no contienen claves).
+- **Correo y GitHub:** la clave del correo remitente queda solo dentro de Jenkins (configurada una vez con `infra/aws/jenkins-correo.sh`); el token que usa GitHub Actions para
+  consultar Jenkins está guardado como *secret* del repositorio.
+
+**Ejecuciones en el Jenkins de AWS** (evidencia: `docs/evidencias/jenkins-aws/`, etapas y consola completa de cada una)
+
+| Ejecución | Commit | Resultado | Qué muestra |
+|---|---|---|---|
+| [`qa` #1](https://jenkins.academiafightclub.cl/job/carta-digital/job/qa/1/) | `bdbb121` | FAILURE | **Bloqueo**: Trivy detectó CVE críticos y altos de nginx 1.30.6 en la imagen del frontend (rama `qa` desactualizada). |
+| [`qa` #2](https://jenkins.academiafightclub.cl/job/carta-digital/job/qa/2/) | `83c6df8` | SUCCESS | **Corrección**: con la imagen actualizada (nginx 1.30.8) pasan todas las pruebas y filtros. |
+| [`produccion` #3](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/3/) | `83c6df8` | SUCCESS | Primer despliegue desde AWS: seis filtros (incluido Dependency-Check), **aprobado por `matias`**, despliegue escalonado con el rol de la instancia. |
+| [`produccion` #5](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/5/) | `f03b3da` | SUCCESS | Ciclo completo con avisos por correo y GitHub Actions; aprobado por `matias`; `/api/health` → `version: f03b3da`. |
+
+**Avisos y visibilidad**
+- **Correo:** el pipeline avisa cuando un despliegue espera aprobación (con botón para aprobar o rechazar y hora límite), cuando alguien lo aprueba (y quién) y el resultado final de
+  cada build (desplegado, bloqueado o rechazado), con una tabla de los controles de seguridad y sus hallazgos. El destinatario se guarda dentro de Jenkins, no en el repositorio.
+- **GitHub Actions:** `.github/workflows/jenkins.yml` se ejecuta en cada push a `qa` o `produccion`, pide a Jenkins que procese el commit, espera el resultado (incluida la
+  aprobación humana) y lo muestra en la pestaña *Actions* con el enlace al build y la tabla de etapas. Si Jenkins bloquea, el workflow queda en rojo.
+
+Detalle de operación (crear, abrir/cerrar el acceso, claves, borrar) en `docs/JENKINS_AWS.md`.

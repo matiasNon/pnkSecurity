@@ -1,4 +1,4 @@
-# Jenkins en AWS (opcional, para mostrarlo en vivo)
+# Jenkins en AWS (pipeline oficial desde el 30/11/2026)
 
 El Jenkins **local** (`docker-compose.jenkins.yml`, `http://localhost:8081`) es el principal y tiene el historial de los builds #18 (bloqueado) y #19 (corregido).
 Este documento describe el Jenkins **en AWS**, que se levanta con tres scripts cuando se quiere que otra persona (por ejemplo el profesor) lo vea en vivo.
@@ -35,11 +35,19 @@ La dirección es `https://<IP fija>/` (la imprime `jenkins-crear.sh` y `jenkins-
 2. `bash infra/aws/jenkins-acceso.sh cloudflare` abre el 443 a los rangos de Cloudflare. Quien visita ve el certificado válido de Cloudflare y el tráfico hasta la instancia sigue cifrado.
 3. Con esto Jenkins queda alcanzable desde internet y su login es la única barrera: usar claves de Secrets Manager, no abrir más de lo necesario y volver a `cerrar` al terminar.
 
+## Avisos por correo y GitHub Actions
+
+- **Correo:** `bash infra/aws/jenkins-correo.sh` (una vez). Pide servidor SMTP, remitente, la clave de aplicación (sin mostrarla) y el destinatario; manda un correo de prueba
+  y solo si llega activa los avisos. El pipeline envía: *despliegue esperando aprobación* (con botón y hora límite), *aprobado por …* y el *resultado final* de cada build con la
+  tabla de controles de seguridad (`scripts/resumen-correo.sh`). Los enlaces usan la dirección guardada en `pnk-secretos/public_url`.
+- **GitHub Actions:** `.github/workflows/jenkins.yml` corre en cada push a `qa` o `produccion`, pide a Jenkins que procese el commit y refleja el resultado en la pestaña *Actions*.
+  Requiere los secrets `JENKINS_USER` y `JENKINS_TOKEN` (token de API de Jenkins) y que el 443 esté abierto a Cloudflare.
+
 ## Qué hay que saber
 
 - **Dos Jenkins, un solo ambiente.** Los dos despliegan sobre el mismo stack `carta-digital`; hay que usar **uno a la vez** para desplegar.
 - **No hereda el historial del local.** Esta instancia empieza vacía; al crearse indexa el repositorio y construye `qa` y `produccion`. El primer build es lento porque descarga las bases de datos de vulnerabilidades (Trivy, Dependency-Check) y las imágenes de Docker.
-- **Aprobador.** `produccion` en GitHub todavía tiene el `Jenkinsfile` con `admin,savka`; hasta que se actualice esa rama solo `savka` puede aprobar en cualquiera de los dos Jenkins (en `carta-digital-node` ya dice `matias,savka`).
+- **Aprobadores.** `matias` o `savka` (etapa *Aprobacion del despliegue* del `Jenkinsfile`); queda registrado quién aprobó.
 - **Laboratorio de AWS Academy.** Al terminar la sesión la instancia se detiene; al volver a encender el laboratorio se inicia sola (Docker con `restart: unless-stopped`) y conserva su disco y su IP. El acceso abierto a una IP se mantiene hasta que se cierre.
 - **Costo.** Unos centavos por hora mientras esté encendida (más la IP fija y el disco). Borrar con `jenkins-destruir.sh` al terminar la evaluación.
 - **Riesgos conocidos (iguales al local):** Jenkins corre como root con el socket de Docker montado (aceptable en el laboratorio; en un entorno real, agentes aislados). El certificado es autofirmado; con un dominio se podría poner detrás de Cloudflare.

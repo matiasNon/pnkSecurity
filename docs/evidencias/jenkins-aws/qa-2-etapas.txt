@@ -1,0 +1,22 @@
+Jenkins en AWS (https://jenkins.academiafightclub.cl) - rama qa - build #2
+Inicio: 2026-11-30 13:57 (hora de Chile)  Duracion: 5 min  Resultado: SUCCESS
+Commit: 83c6df8
+Enlace: https://jenkins.academiafightclub.cl/job/carta-digital/job/qa/2/
+
+  SUCCESS        Declarative: Checkout SCM
+  SUCCESS        Preparar
+  SUCCESS        Desarrollo: lint + SAST
+  SUCCESS        QA: ambiente efimero
+  SUCCESS        QA: pruebas funcionales (Jest + Supertest)
+  SUCCESS        QA: interfaz React (Vitest + compilacion)
+  SUCCESS        QA: extremo a extremo (Playwright)
+  SUCCESS        Filtro de seguridad
+  SUCCESS        Secretos (Gitleaks)
+  SUCCESS        Dependencias (npm audit + OSV)
+  SUCCESS        Librerias deprecadas
+  NOT_EXECUTED   OWASP Dependency-Check
+  SUCCESS        Imagen (Trivy: CVE / CWE)
+  SUCCESS        DAST (OWASP ZAP baseline)
+  NOT_EXECUTED   Aprobacion del despliegue
+  NOT_EXECUTED   Despliegue a produccion
+  SUCCESS        Declarative: Post Actions

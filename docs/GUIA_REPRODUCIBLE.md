@@ -69,18 +69,51 @@ Detalle y capturas: `docs/CLOUDFLARE.md`.
 
 ## 6. Levantar Jenkins y desplegar por pipeline
 
+Hay dos formas con la misma pipeline (`Jenkinsfile`) y las mismas cuentas (`matias` y `savka`). Usar **una sola a la vez** para desplegar.
+
+### 6a. Jenkins en AWS (la que se usa desde el 30/11)
+
+```bash
+bash infra/aws/jenkins-crear.sh                 # stack carta-jenkins: EC2 con Jenkins, sin claves de AWS (usa el rol de la instancia); 8-12 min
+bash infra/aws/jenkins-acceso.sh abrir          # abre el 443 solo a tu IP (o: cloudflare, si se usa un nombre con proxy)
+bash infra/aws/jenkins-acceso.sh clave matias   # clave de la cuenta (Secrets Manager)
+bash infra/aws/jenkins-correo.sh                # opcional, una vez: avisos por correo (pide la clave SMTP sin mostrarla)
+```
+
+Para que GitHub Actions muestre el resultado: crear un token de API en Jenkins (*usuario → Security → API Token*) y guardarlo en el repositorio
+(`gh secret set JENKINS_USER --body matias` y `gh secret set JENKINS_TOKEN`). Detalle en `docs/JENKINS_AWS.md`.
+
+### 6b. Jenkins local (Docker)
+
 ```bash
 docker compose -p pnk-jenkins -f docker-compose.jenkins.yml up -d --build    # http://localhost:8081, usuarios matias y savka
 bash scripts/jenkins-aws.sh        # guarda las credenciales de AWS (portapapeles), comprueba el stack y lanza la rama produccion
 ```
 
-1. Copiar al portapapeles el bloque `[default]` de AWS Academy → AWS Details → AWS CLI.
-2. La pipeline corre sola: lint y SAST → pruebas funcionales y e2e → filtro de seguridad (Gitleaks, npm audit + OSV, librerías deprecadas, Dependency-Check, Trivy, ZAP).
-3. Si todo pasa, **se detiene y espera la aprobación de un integrante** (Jenkins → build → *Aprobar y desplegar*).
-4. Aprobado, ejecuta `infra/aws/despliegue.sh produccion produccion`: reemplaza las instancias de a una y verifica que el servicio esté activo y corra el commit del build.
-5. Resultado en Jenkins: *Stage View* (etapas), informes en *Artefactos* del build (`reports/`).
+Copiar antes al portapapeles el bloque `[default]` de AWS Academy → AWS Details → AWS CLI (el Jenkins local no tiene rol de instancia).
 
-Las cuentas de Jenkins y cómo se guardan las credenciales de AWS: `docs/JENKINS.md`.
+### Qué hace la pipeline (igual en los dos)
+
+1. Un `git push` a `qa` o `produccion` dispara el build (y el workflow de GitHub Actions, que lo sigue).
+2. Lint y SAST → pruebas funcionales y e2e → filtro de seguridad (Gitleaks, npm audit + OSV, librerías deprecadas, Dependency-Check, Trivy, ZAP).
+3. Si todo pasa y la rama es `produccion`, **se detiene y espera la aprobación de un integrante** (correo de aviso + Jenkins → build → *Aprobar y desplegar*).
+4. Aprobado, ejecuta `infra/aws/despliegue.sh produccion produccion`: reemplaza las instancias de a una y verifica que el servicio esté activo y corra el commit del build.
+5. Resultado: *Stage View* (etapas), informes en *Artefactos* del build (`reports/`), correo con el resultado y la ejecución en GitHub *Actions*.
+
+### Registros de las ejecuciones
+
+| Ejecución | Jenkins | Resultado | Registro |
+|---|---|---|---|
+| `produccion` #18 (commit `1f99a29`) | local | FAILURE: bloqueo por dependencias vulnerables | `docs/evidencias/jenkins/produccion-18-bloqueo.md`, `produccion-18-consola.txt` |
+| `produccion` #19 (commit `be94cf9`) | local | SUCCESS: corrección desplegada | `docs/evidencias/jenkins/produccion-19-correccion.md`, `produccion-19-consola.txt` |
+| `qa` #1 (commit `bdbb121`) | AWS | FAILURE: bloqueo por Trivy (nginx) | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/qa/1/), `docs/evidencias/jenkins-aws/qa-1-*.txt` |
+| `qa` #2 (commit `83c6df8`) | AWS | SUCCESS: corrección | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/qa/2/), `docs/evidencias/jenkins-aws/qa-2-*.txt` |
+| `produccion` #3 (commit `83c6df8`) | AWS | SUCCESS: desplegado | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/3/), `docs/evidencias/jenkins-aws/produccion-3-*.txt` |
+| `produccion` #5 (commit `f03b3da`) | AWS | SUCCESS: desplegado | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/5/), `docs/evidencias/jenkins-aws/produccion-5-*.txt` |
+
+Los enlaces del Jenkins en AWS solo abren mientras su acceso esté abierto (`jenkins-acceso.sh`); los registros en texto quedan siempre en el repositorio.
+
+Las cuentas de Jenkins y cómo se guardan las credenciales: `docs/JENKINS.md` y `docs/JENKINS_AWS.md`.
 
 ## 7. Verificar que funciona (demostraciones)
 

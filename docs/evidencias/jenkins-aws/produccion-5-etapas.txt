@@ -1,0 +1,23 @@
+Jenkins en AWS (https://jenkins.academiafightclub.cl) - rama produccion - build #5
+Inicio: 2026-11-30 15:07 (hora de Chile)  Duracion: 17 min  Resultado: SUCCESS
+Commit: f03b3da
+Enlace: https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/5/
+
+  SUCCESS        Declarative: Checkout SCM
+  SUCCESS        Preparar
+  SUCCESS        Desarrollo: lint + SAST
+  SUCCESS        QA: ambiente efimero
+  SUCCESS        QA: pruebas funcionales (Jest + Supertest)
+  SUCCESS        QA: interfaz React (Vitest + compilacion)
+  SUCCESS        QA: extremo a extremo (Playwright)
+  SUCCESS        Filtro de seguridad
+  SUCCESS        Secretos (Gitleaks)
+  SUCCESS        Dependencias (npm audit + OSV)
+  SUCCESS        Librerias deprecadas
+  SUCCESS        OWASP Dependency-Check
+  SUCCESS        Imagen (Trivy: CVE / CWE)
+  SUCCESS        DAST (OWASP ZAP baseline)
+  SUCCESS        Aviso de aprobacion
+  SUCCESS        Aprobacion del despliegue
+  SUCCESS        Despliegue a produccion
+  SUCCESS        Declarative: Post Actions

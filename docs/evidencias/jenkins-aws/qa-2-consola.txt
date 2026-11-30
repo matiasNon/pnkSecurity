@@ -1,0 +1,1264 @@
+Branch indexing
+ > git rev-parse --resolve-git-dir /var/jenkins_home/caches/git-d311297af56b453f7c983fe6a925a87b/.git # timeout=10
+Setting origin to https://github.com/matiasNon/pnkSecurity.git
+ > git config remote.origin.url https://github.com/matiasNon/pnkSecurity.git # timeout=10
+Fetching origin...
+Fetching upstream changes from origin
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git config --get remote.origin.url # timeout=10
+ > git fetch --no-tags --force --progress -- origin +refs/heads/*:refs/remotes/origin/* # timeout=10
+Seen branch in repository origin/carta-digital-node
+Seen branch in repository origin/front-back-separados
+Seen branch in repository origin/main
+Seen branch in repository origin/mejoras-por-vul
+Seen branch in repository origin/produccion
+Seen branch in repository origin/qa
+Seen 6 remote branches
+Obtained Jenkinsfile from 83c6df85e2b2285482e79b4369b1208cc6803086
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/carta-digital_qa
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/carta-digital_qa/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/matiasNon/pnkSecurity.git # timeout=10
+Fetching without tags
+Fetching upstream changes from https://github.com/matiasNon/pnkSecurity.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --no-tags --force --progress -- https://github.com/matiasNon/pnkSecurity.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+Checking out Revision 83c6df85e2b2285482e79b4369b1208cc6803086 (qa)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 83c6df85e2b2285482e79b4369b1208cc6803086 # timeout=10
+Commit message: "jenkins-acceso.sh: encuentra el AWS CLI de Windows aunque no este en el PATH"
+ > git rev-list --no-walk bdbb12171a00fac6b532eb66419cbf9a49c6789f # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] ansiColor
+[Pipeline] {
+[2026-11-30T16:57:11.297Z] 
+[Pipeline] timeout
+[2026-11-30T16:57:11.353Z] Timeout set to expire in 1 hr 0 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Preparar)
+[Pipeline] sh
+[2026-11-30T16:57:11.774Z] + rm -rf reports
+[2026-11-30T16:57:11.774Z] + mkdir -p reports/seguridad reports/qa
+[Pipeline] sh
+[2026-11-30T16:57:12.071Z] + node -v
+[2026-11-30T16:57:12.071Z] v24.22.3
+[2026-11-30T16:57:12.071Z] + npm -v
+[2026-11-30T16:57:12.071Z] 11.19.1
+[2026-11-30T16:57:12.071Z] + docker version --format Docker {{.Server.Version}}
+[2026-11-30T16:57:12.071Z] Docker 29.10.1
+[Pipeline] sh
+[2026-11-30T16:57:12.367Z] + npm ci --no-audit --no-fund
+[2026-11-30T16:57:15.599Z] npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+[2026-11-30T16:57:15.849Z] npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[2026-11-30T16:57:16.761Z] npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[2026-11-30T16:57:17.674Z] npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+[2026-11-30T16:57:18.585Z] 
+[2026-11-30T16:57:18.585Z] added 632 packages in 6s
+[2026-11-30T16:57:18.585Z] npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+[2026-11-30T16:57:18.585Z] npm warn install-scripts   @parcel/watcher@2.6.0 (install: node scripts/build-from-source.js)
+[2026-11-30T16:57:18.585Z] npm warn install-scripts
+[2026-11-30T16:57:18.585Z] npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[Pipeline] sh
+[2026-11-30T16:57:18.882Z] + cd frontend
+[2026-11-30T16:57:18.882Z] + npm ci --no-audit --no-fund
+[2026-11-30T16:57:21.367Z] 
+[2026-11-30T16:57:21.367Z] added 94 packages in 2s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Desarrollo: lint + SAST)
+[Pipeline] sh
+[2026-11-30T16:57:21.783Z] + npx eslint src scripts tests frontend/src frontend/vite.config.js -f json -o reports/seguridad/eslint-sast.json
+[Pipeline] sh
+[2026-11-30T16:57:26.188Z] + npm run lint
+[2026-11-30T16:57:26.188Z] 
+[2026-11-30T16:57:26.188Z] > pnk-carta-digital@1.0.0 lint
+[2026-11-30T16:57:26.188Z] > eslint src scripts tests frontend/src frontend/vite.config.js
+[2026-11-30T16:57:26.188Z] 
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/frontend/src/componentes/Iconos.jsx
+[2026-11-30T16:57:29.420Z]   12:32  warning  Variable Assigned to Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/frontend/src/paginas/admin/Admin.jsx
+[2026-11-30T16:57:29.420Z]    86:66  warning  Generic Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z]    86:79  warning  Generic Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z]   238:90  warning  Generic Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/frontend/src/util.js
+[2026-11-30T16:57:29.420Z]    7:35  warning  Unsafe Regular Expression  security/detect-unsafe-regex
+[2026-11-30T16:57:29.420Z]   17:14  warning  Unsafe Regular Expression  security/detect-unsafe-regex
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/scripts/migrate.js
+[2026-11-30T16:57:29.420Z]   40:25  warning  Found readFile from package "node:fs/promises" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/scripts/revisar-deprecadas.js
+[2026-11-30T16:57:29.420Z]   14:27  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/src/config/env.js
+[2026-11-30T16:57:29.420Z]   65:37  warning  Unsafe Regular Expression  security/detect-unsafe-regex
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/src/controllers/carta.js
+[2026-11-30T16:57:29.420Z]   16:41  warning  Function Call Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z]   16:55  warning  Generic Object Injection Sink        security/detect-object-injection
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/src/controllers/estado.js
+[2026-11-30T16:57:29.420Z]   58:31  warning  Found readdir from package "node:fs/promises" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/src/middleware/subidas.js
+[2026-11-30T16:57:29.420Z]   32:26  warning  Generic Object Injection Sink                                                         security/detect-object-injection
+[2026-11-30T16:57:29.420Z]   88:11  warning  Found mkdir from package "node:fs/promises" with non literal argument at index 0      security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   89:11  warning  Found writeFile from package "node:fs/promises" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   97:11  warning  Found unlink from package "node:fs/promises" with non literal argument at index 0     security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/src/utils/formularios.js
+[2026-11-30T16:57:29.420Z]   76:9  warning  Generic Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z]   78:5  warning  Generic Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/src/utils/slug.js
+[2026-11-30T16:57:29.420Z]   9:17  warning  Unsafe Regular Expression  security/detect-unsafe-regex
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/src/utils/validar.js
+[2026-11-30T16:57:29.420Z]   30:35  warning  Unsafe Regular Expression  security/detect-unsafe-regex
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/tests/ayuda.js
+[2026-11-30T16:57:29.420Z]   65:28  warning  Generic Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z]   65:55  warning  Generic Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/tests/funcionales/admin.test.js
+[2026-11-30T16:57:29.420Z]    30:11  warning  Function Call Object Injection Sink                                            security/detect-object-injection
+[2026-11-30T16:57:29.420Z]   117:12  warning  Found existsSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   183:12  warning  Found existsSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   184:12  warning  Found existsSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   280:19  warning  Found existsSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   280:66  warning  Found readdirSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   284:21  warning  Found existsSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   284:68  warning  Found readdirSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   361:12  warning  Found existsSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/tests/funcionales/cabeceras.test.js
+[2026-11-30T16:57:29.420Z]    16:23  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   101:67  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/tests/funcionales/carta.test.js
+[2026-11-30T16:57:29.420Z]   200:30  warning  Unsafe Regular Expression  security/detect-unsafe-regex
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/tests/funcionales/estado.test.js
+[2026-11-30T16:57:29.420Z]   23:31  warning  Function Call Object Injection Sink  security/detect-object-injection
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] /var/jenkins_home/workspace/carta-digital_qa/tests/funcionales/unidades.test.js
+[2026-11-30T16:57:29.420Z]   41:29  warning  Found readdirSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z]   46:20  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+[2026-11-30T16:57:29.420Z] 
+[2026-11-30T16:57:29.420Z] ✖ 37 problems (0 errors, 37 warnings)
+[2026-11-30T16:57:29.420Z] 
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (QA: ambiente efimero)
+[Pipeline] sh
+[2026-11-30T16:57:29.849Z] + docker compose -p pnk-ci -f docker-compose.yml -f docker-compose.qa.yml -f docker-compose.ci.yml down -v --remove-orphans
+[Pipeline] sh
+[2026-11-30T16:57:30.138Z] + docker compose -p pnk-ci -f docker-compose.yml -f docker-compose.qa.yml -f docker-compose.ci.yml build backend frontend tests e2e
+[2026-11-30T16:57:30.138Z] time="2026-11-30T16:57:30Z" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+[2026-11-30T16:57:30.138Z]  Image pnk-ci-tests Building 
+[2026-11-30T16:57:30.138Z]  Image carta-backend:latest Building 
+[2026-11-30T16:57:30.389Z]  Image carta-backend:latest Building 
+[2026-11-30T16:57:30.389Z]  Image pnk-ci-tests Building 
+[2026-11-30T16:57:30.640Z] Sending build context to Docker daemon  524.5kB[2026-11-30T16:57:30.892Z] Sending build context to Docker daemon  524.5kB[2026-11-30T16:57:30.892Z] Sending build context to Docker daemon  1.049MB[2026-11-30T16:57:30.892Z] Sending build context to Docker daemon  1.049MB[2026-11-30T16:57:30.892Z] Sending build context to Docker daemon  1.573MB[2026-11-30T16:57:31.144Z] Sending build context to Docker daemon  2.098MB[2026-11-30T16:57:31.144Z] Sending build context to Docker daemon  2.622MB[2026-11-30T16:57:31.144Z] Sending build context to Docker daemon  2.622MB[2026-11-30T16:57:31.396Z] Sending build context to Docker daemon  3.147MB[2026-11-30T16:57:31.396Z] Sending build context to Docker daemon  3.147MB[2026-11-30T16:57:31.396Z] Sending build context to Docker daemon  3.671MB[2026-11-30T16:57:31.396Z] Sending build context to Docker daemon  4.196MB[2026-11-30T16:57:31.651Z] Sending build context to Docker daemon  4.196MB[2026-11-30T16:57:31.651Z] Sending build context to Docker daemon   4.72MB[2026-11-30T16:57:31.651Z] Sending build context to Docker daemon  5.245MB[2026-11-30T16:57:31.651Z] Sending build context to Docker daemon  5.769MB[2026-11-30T16:57:31.902Z] Sending build context to Docker daemon  5.769MB[2026-11-30T16:57:31.902Z] Sending build context to Docker daemon  6.294MB[2026-11-30T16:57:32.157Z] Sending build context to Docker daemon  6.818MB[2026-11-30T16:57:32.157Z] Sending build context to Docker daemon  7.343MB[2026-11-30T16:57:32.157Z] Sending build context to Docker daemon  7.343MB[2026-11-30T16:57:32.157Z] Sending build context to Docker daemon  8.392MB[2026-11-30T16:57:32.408Z] Sending build context to Docker daemon  8.392MB[2026-11-30T16:57:32.408Z] Sending build context to Docker daemon   9.44MB[2026-11-30T16:57:32.660Z] Sending build context to Docker daemon   9.44MB[2026-11-30T16:57:32.660Z] Sending build context to Docker daemon  9.965MB[2026-11-30T16:57:32.660Z] Sending build context to Docker daemon  10.49MB[2026-11-30T16:57:32.912Z] Sending build context to Docker daemon  10.49MB[2026-11-30T16:57:33.167Z] Sending build context to Docker daemon  11.01MB[2026-11-30T16:57:33.167Z] Sending build context to Docker daemon  11.01MB[2026-11-30T16:57:33.417Z] Sending build context to Docker daemon  11.54MB[2026-11-30T16:57:33.668Z] Sending build context to Docker daemon  11.54MB[2026-11-30T16:57:33.921Z] Sending build context to Docker daemon  12.06MB[2026-11-30T16:57:33.921Z] Sending build context to Docker daemon  12.06MB[2026-11-30T16:57:34.172Z] Sending build context to Docker daemon  12.59MB[2026-11-30T16:57:34.172Z] Sending build context to Docker daemon  13.64MB[2026-11-30T16:57:34.424Z] Sending build context to Docker daemon  12.59MB[2026-11-30T16:57:34.424Z] Sending build context to Docker daemon  14.69MB[2026-11-30T16:57:34.424Z] Sending build context to Docker daemon  13.11MB[2026-11-30T16:57:34.424Z] Sending build context to Docker daemon  15.21MB[2026-11-30T16:57:34.677Z] Sending build context to Docker daemon  13.64MB[2026-11-30T16:57:34.677Z] Sending build context to Docker daemon  16.26MB[2026-11-30T16:57:34.677Z] Sending build context to Docker daemon  14.16MB[2026-11-30T16:57:34.677Z] Sending build context to Docker daemon  16.78MB[2026-11-30T16:57:34.929Z] Sending build context to Docker daemon  14.69MB[2026-11-30T16:57:34.929Z] Sending build context to Docker daemon  17.31MB[2026-11-30T16:57:34.929Z] Sending build context to Docker daemon  15.21MB[2026-11-30T16:57:35.181Z] Sending build context to Docker daemon  15.73MB[2026-11-30T16:57:35.181Z] Sending build context to Docker daemon  17.83MB[2026-11-30T16:57:35.181Z] Sending build context to Docker daemon  18.36MB[2026-11-30T16:57:35.436Z] Sending build context to Docker daemon  16.78MB[2026-11-30T16:57:35.436Z] Sending build context to Docker daemon  18.88MB[2026-11-30T16:57:35.436Z] Sending build context to Docker daemon  17.31MB[2026-11-30T16:57:35.687Z] Sending build context to Docker daemon  19.41MB[2026-11-30T16:57:35.687Z] Sending build context to Docker daemon  17.83MB[2026-11-30T16:57:35.687Z] Sending build context to Docker daemon  19.93MB[2026-11-30T16:57:35.939Z] Sending build context to Docker daemon  18.36MB[2026-11-30T16:57:35.939Z] Sending build context to Docker daemon  18.88MB[2026-11-30T16:57:36.191Z] Sending build context to Docker daemon  20.45MB[2026-11-30T16:57:36.191Z] Sending build context to Docker daemon  19.41MB[2026-11-30T16:57:36.191Z] Sending build context to Docker daemon  20.98MB[2026-11-30T16:57:36.191Z] Sending build context to Docker daemon  19.93MB[2026-11-30T16:57:36.441Z] Sending build context to Docker daemon   21.5MB[2026-11-30T16:57:36.441Z] Sending build context to Docker daemon  20.45MB[2026-11-30T16:57:36.441Z] Sending build context to Docker daemon  22.03MB[2026-11-30T16:57:36.696Z] Sending build context to Docker daemon  20.98MB[2026-11-30T16:57:36.696Z] Sending build context to Docker daemon  22.55MB[2026-11-30T16:57:36.947Z] Sending build context to Docker daemon   21.5MB[2026-11-30T16:57:36.947Z] Sending build context to Docker daemon  23.08MB[2026-11-30T16:57:36.947Z] Sending build context to Docker daemon  22.03MB[2026-11-30T16:57:37.200Z] Sending build context to Docker daemon   23.6MB[2026-11-30T16:57:37.200Z] Sending build context to Docker daemon  22.55MB[2026-11-30T16:57:37.200Z] Sending build context to Docker daemon  24.13MB[2026-11-30T16:57:37.200Z] Sending build context to Docker daemon  23.08MB[2026-11-30T16:57:37.451Z] Sending build context to Docker daemon  26.79MB[2026-11-30T16:57:37.451Z] Sending build context to Docker daemon   23.6MB[2026-11-30T16:57:37.451Z] Sending build context to Docker daemon  28.91MB[2026-11-30T16:57:37.451Z] Sending build context to Docker daemon  29.19MB[2026-11-30T16:57:37.451Z] 
+[2026-11-30T16:57:37.451Z] Sending build context to Docker daemon  24.13MB[2026-11-30T16:57:37.451Z] Step 1/26 : FROM node:24-alpine AS deps
+[2026-11-30T16:57:37.451Z]  ---> 116b800c3754
+[2026-11-30T16:57:37.451Z] Step 2/26 : WORKDIR /app
+[2026-11-30T16:57:37.702Z]  ---> Using cache
+[2026-11-30T16:57:37.702Z]  ---> 94828ecdb5ba
+[2026-11-30T16:57:37.702Z] Step 3/26 : COPY package.json package-lock.json ./
+[2026-11-30T16:57:37.702Z] Sending build context to Docker daemon  28.91MB[2026-11-30T16:57:37.702Z]  ---> Using cache
+[2026-11-30T16:57:37.702Z]  ---> efdaa8635eb5
+[2026-11-30T16:57:37.702Z] Step 4/26 : RUN npm ci --omit=dev && npm cache clean --force
+[2026-11-30T16:57:37.702Z] Sending build context to Docker daemon  29.19MB[2026-11-30T16:57:37.702Z] 
+[2026-11-30T16:57:37.702Z]  ---> Using cache
+[2026-11-30T16:57:37.702Z]  ---> 3e916b849f3a
+[2026-11-30T16:57:37.702Z] Step 5/26 : FROM node:24-alpine AS test
+[2026-11-30T16:57:37.702Z] Step 1/11 : FROM node:24-alpine AS deps
+[2026-11-30T16:57:37.702Z]  ---> 116b800c3754
+[2026-11-30T16:57:37.702Z] Step 6/26 : WORKDIR /app
+[2026-11-30T16:57:37.702Z]  ---> 116b800c3754
+[2026-11-30T16:57:37.702Z] Step 2/11 : WORKDIR /app
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> 94828ecdb5ba
+[2026-11-30T16:57:37.953Z] Step 7/26 : COPY package.json package-lock.json ./
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> 94828ecdb5ba
+[2026-11-30T16:57:37.953Z] Step 3/11 : COPY package.json package-lock.json ./
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> efdaa8635eb5
+[2026-11-30T16:57:37.953Z] Step 8/26 : RUN npm ci
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> efdaa8635eb5
+[2026-11-30T16:57:37.953Z] Step 4/11 : RUN npm ci --omit=dev && npm cache clean --force
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> bad904aed89a
+[2026-11-30T16:57:37.953Z] Step 9/26 : COPY . .
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> 3e916b849f3a
+[2026-11-30T16:57:37.953Z] Step 5/11 : FROM node:24-alpine AS test
+[2026-11-30T16:57:37.953Z]  ---> 116b800c3754
+[2026-11-30T16:57:37.953Z] Step 6/11 : WORKDIR /app
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> 94828ecdb5ba
+[2026-11-30T16:57:37.953Z] Step 7/11 : COPY package.json package-lock.json ./
+[2026-11-30T16:57:37.953Z]  ---> Using cache
+[2026-11-30T16:57:37.953Z]  ---> efdaa8635eb5
+[2026-11-30T16:57:37.953Z] Step 8/11 : RUN npm ci
+[2026-11-30T16:57:38.203Z]  ---> Using cache
+[2026-11-30T16:57:38.203Z]  ---> bad904aed89a
+[2026-11-30T16:57:38.203Z] Step 9/11 : COPY . .
+[2026-11-30T16:57:56.171Z]  ---> df446674f52c
+[2026-11-30T16:57:56.171Z] Step 10/11 : CMD ["npm", "test"]
+[2026-11-30T16:57:56.171Z]  ---> b7e942840477
+[2026-11-30T16:57:56.171Z] Step 10/26 : CMD ["npm", "test"]
+[2026-11-30T16:57:56.722Z]  ---> Running in 588654d20e85
+[2026-11-30T16:57:56.722Z]  ---> Running in 4eb14f068784
+[2026-11-30T16:58:00.845Z]  ---> Removed intermediate container 4eb14f068784
+[2026-11-30T16:58:00.845Z]  ---> de1212438fad
+[2026-11-30T16:58:00.845Z] Step 11/11 : LABEL com.docker.compose.image.builder=classic
+[2026-11-30T16:58:00.845Z]  ---> Removed intermediate container 588654d20e85
+[2026-11-30T16:58:00.845Z]  ---> 11b28bb4251c
+[2026-11-30T16:58:00.845Z] Step 11/26 : FROM node:24-alpine AS runtime
+[2026-11-30T16:58:00.845Z]  ---> 116b800c3754
+[2026-11-30T16:58:00.845Z] Step 12/26 : ENV NODE_ENV=production
+[2026-11-30T16:58:00.845Z]  ---> Running in 1dc0b92a52ec
+[2026-11-30T16:58:00.845Z]  ---> Using cache
+[2026-11-30T16:58:00.845Z]  ---> cee6065e570f
+[2026-11-30T16:58:00.845Z] Step 13/26 : WORKDIR /app
+[2026-11-30T16:58:01.096Z]  ---> Using cache
+[2026-11-30T16:58:01.096Z]  ---> 8826f9ccdca4
+[2026-11-30T16:58:01.096Z] Step 14/26 : COPY --from=deps /app/node_modules ./node_modules
+[2026-11-30T16:58:01.096Z]  ---> Using cache
+[2026-11-30T16:58:01.096Z]  ---> 7487a74654e5
+[2026-11-30T16:58:01.096Z] Step 15/26 : COPY package.json ./
+[2026-11-30T16:58:01.096Z]  ---> Using cache
+[2026-11-30T16:58:01.096Z]  ---> e993fcb5f48c
+[2026-11-30T16:58:01.096Z] Step 16/26 : COPY src ./src
+[2026-11-30T16:58:01.096Z]  ---> Using cache
+[2026-11-30T16:58:01.096Z]  ---> bb14ba388dce
+[2026-11-30T16:58:01.096Z] Step 17/26 : COPY scripts ./scripts
+[2026-11-30T16:58:02.007Z]  ---> eb2434144ed8
+[2026-11-30T16:58:02.007Z] Step 18/26 : COPY db ./db
+[2026-11-30T16:58:02.918Z]  ---> 71791005401c
+[2026-11-30T16:58:02.918Z] Step 19/26 : USER root
+[2026-11-30T16:58:02.918Z]  ---> Running in deb1c184dc42
+[2026-11-30T16:58:03.830Z]  ---> Removed intermediate container deb1c184dc42
+[2026-11-30T16:58:03.830Z]  ---> 7e225f6baf88
+[2026-11-30T16:58:03.830Z] Step 20/26 : RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn* 2>/dev/null; true
+[2026-11-30T16:58:03.830Z]  ---> Running in e99255795973
+[2026-11-30T16:58:03.830Z]  ---> Removed intermediate container 1dc0b92a52ec
+[2026-11-30T16:58:03.830Z]  ---> 3f07b986b6d9
+[2026-11-30T16:58:03.830Z] Successfully built 3f07b986b6d9
+[2026-11-30T16:58:04.081Z] Successfully tagged pnk-ci-tests:latest
+[2026-11-30T16:58:04.081Z]  Image pnk-ci-tests Built 
+[2026-11-30T16:58:04.081Z]  Image pnk-ci-tests Built 
+[2026-11-30T16:58:04.992Z]  ---> Removed intermediate container e99255795973
+[2026-11-30T16:58:04.992Z]  ---> 2c19e9aa77c3
+[2026-11-30T16:58:04.992Z] Step 21/26 : RUN mkdir -p /data/uploads && chown -R node:node /data /app
+[2026-11-30T16:58:04.992Z]  ---> Running in 6d4daf313a3e
+[2026-11-30T16:58:14.868Z]  ---> Removed intermediate container 6d4daf313a3e
+[2026-11-30T16:58:14.868Z]  ---> 74f74aa48ed3
+[2026-11-30T16:58:14.868Z] Step 22/26 : USER node
+[2026-11-30T16:58:14.868Z]  ---> Running in c8cb7ac38261
+[2026-11-30T16:58:14.868Z]  ---> Removed intermediate container c8cb7ac38261
+[2026-11-30T16:58:14.868Z]  ---> 66a3750be9c2
+[2026-11-30T16:58:14.868Z] Step 23/26 : EXPOSE 3000
+[2026-11-30T16:58:14.868Z]  ---> Running in aa754c2cefdd
+[2026-11-30T16:58:15.419Z]  ---> Removed intermediate container aa754c2cefdd
+[2026-11-30T16:58:15.419Z]  ---> 1aeeb603c5ee
+[2026-11-30T16:58:15.419Z] Step 24/26 : HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3   CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+[2026-11-30T16:58:15.419Z]  ---> Running in ce6190d76578
+[2026-11-30T16:58:15.970Z]  ---> Removed intermediate container ce6190d76578
+[2026-11-30T16:58:15.970Z]  ---> b28b8b1db948
+[2026-11-30T16:58:15.970Z] Step 25/26 : CMD ["node", "src/server.js"]
+[2026-11-30T16:58:15.970Z]  ---> Running in ceac3c01de69
+[2026-11-30T16:58:16.521Z]  ---> Removed intermediate container ceac3c01de69
+[2026-11-30T16:58:16.521Z]  ---> 078cca6ddef6
+[2026-11-30T16:58:16.521Z] Step 26/26 : LABEL com.docker.compose.image.builder=classic
+[2026-11-30T16:58:16.521Z]  ---> Running in 438c982c5d7b
+[2026-11-30T16:58:17.071Z]  ---> Removed intermediate container 438c982c5d7b
+[2026-11-30T16:58:17.071Z]  ---> 26842db23e64
+[2026-11-30T16:58:17.071Z] Successfully built 26842db23e64
+[2026-11-30T16:58:17.071Z] Successfully tagged carta-backend:latest
+[2026-11-30T16:58:17.071Z]  Image carta-backend:latest Built 
+[2026-11-30T16:58:17.071Z]  Image carta-backend:latest Built 
+[2026-11-30T16:58:17.071Z]  Image carta-frontend:local Building 
+[2026-11-30T16:58:17.071Z]  Image carta-frontend:local Building 
+[2026-11-30T16:58:17.322Z] Sending build context to Docker daemon    540kB[2026-11-30T16:58:17.322Z] Sending build context to Docker daemon  5.273MB[2026-11-30T16:58:17.322Z] 
+[2026-11-30T16:58:17.322Z] Step 1/21 : FROM node:24-alpine AS compilar
+[2026-11-30T16:58:17.322Z]  ---> 116b800c3754
+[2026-11-30T16:58:17.322Z] Step 2/21 : WORKDIR /web
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> bd97dbdca0f2
+[2026-11-30T16:58:17.322Z] Step 3/21 : COPY package.json package-lock.json ./
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> 39044c544c3d
+[2026-11-30T16:58:17.322Z] Step 4/21 : RUN npm ci
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> c62d5eb46576
+[2026-11-30T16:58:17.322Z] Step 5/21 : COPY index.html vite.config.js ./
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> 90d3702da879
+[2026-11-30T16:58:17.322Z] Step 6/21 : COPY src ./src
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> bfe8c25cf104
+[2026-11-30T16:58:17.322Z] Step 7/21 : COPY public ./public
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> 436863e33d12
+[2026-11-30T16:58:17.322Z] Step 8/21 : RUN npm run build
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> af0eed14f893
+[2026-11-30T16:58:17.322Z] Step 9/21 : FROM nginxinc/nginx-unprivileged:1.30-alpine AS aws
+[2026-11-30T16:58:17.322Z]  ---> f5116ed4606f
+[2026-11-30T16:58:17.322Z] Step 10/21 : USER root
+[2026-11-30T16:58:17.322Z]  ---> Using cache
+[2026-11-30T16:58:17.322Z]  ---> 558f8010c02b
+[2026-11-30T16:58:17.322Z] Step 11/21 : RUN apk del nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt  && apk upgrade --no-cache  && apk add --no-cache --upgrade nginx
+[2026-11-30T16:58:17.572Z]  ---> Using cache
+[2026-11-30T16:58:17.572Z]  ---> b935c2b29598
+[2026-11-30T16:58:17.572Z] Step 12/21 : COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+[2026-11-30T16:58:17.572Z]  ---> Using cache
+[2026-11-30T16:58:17.572Z]  ---> 6a847ee67d25
+[2026-11-30T16:58:17.572Z] Step 13/21 : COPY nginx/cabeceras.inc /etc/nginx/cabeceras.inc
+[2026-11-30T16:58:17.572Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> 119f92a094c2
+[2026-11-30T16:58:17.573Z] Step 14/21 : COPY --from=compilar /web/dist /usr/share/nginx/html
+[2026-11-30T16:58:17.573Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> e4044491be87
+[2026-11-30T16:58:17.573Z] Step 15/21 : RUN mkdir -p /etc/nginx/extra && chmod -R a+rX,go-w /usr/share/nginx/html /etc/nginx
+[2026-11-30T16:58:17.573Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> 25216960c089
+[2026-11-30T16:58:17.573Z] Step 16/21 : USER 101
+[2026-11-30T16:58:17.573Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> a11de1a7f890
+[2026-11-30T16:58:17.573Z] Step 17/21 : EXPOSE 8080
+[2026-11-30T16:58:17.573Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> 03a27f5d13a4
+[2026-11-30T16:58:17.573Z] Step 18/21 : HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3   CMD wget -q -O /dev/null http://127.0.0.1:8080/salud || exit 1
+[2026-11-30T16:58:17.573Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> f5e3d71274a0
+[2026-11-30T16:58:17.573Z] Step 19/21 : FROM aws AS local
+[2026-11-30T16:58:17.573Z]  ---> f5e3d71274a0
+[2026-11-30T16:58:17.573Z] Step 20/21 : COPY nginx/api-local.conf /etc/nginx/extra/api-local.conf
+[2026-11-30T16:58:17.573Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> 1f0e9144d9f4
+[2026-11-30T16:58:17.573Z] Step 21/21 : LABEL com.docker.compose.image.builder=classic
+[2026-11-30T16:58:17.573Z]  ---> Using cache
+[2026-11-30T16:58:17.573Z]  ---> 16965fa4dfff
+[2026-11-30T16:58:17.573Z] Successfully built 16965fa4dfff
+[2026-11-30T16:58:17.573Z] Successfully tagged carta-frontend:local
+[2026-11-30T16:58:17.573Z]  Image carta-frontend:local Built 
+[2026-11-30T16:58:17.573Z]  Image carta-frontend:local Built 
+[2026-11-30T16:58:17.823Z]  Image pnk-ci-e2e Building 
+[2026-11-30T16:58:17.823Z]  Image pnk-ci-e2e Building 
+[2026-11-30T16:58:18.324Z] Sending build context to Docker daemon  524.5kB[2026-11-30T16:58:18.324Z] Sending build context to Docker daemon  1.049MB[2026-11-30T16:58:18.575Z] Sending build context to Docker daemon  2.098MB[2026-11-30T16:58:18.575Z] Sending build context to Docker daemon  3.147MB[2026-11-30T16:58:18.826Z] Sending build context to Docker daemon  4.196MB[2026-11-30T16:58:18.826Z] Sending build context to Docker daemon  5.245MB[2026-11-30T16:58:19.076Z] Sending build context to Docker daemon  6.294MB[2026-11-30T16:58:19.330Z] Sending build context to Docker daemon  7.343MB[2026-11-30T16:58:19.330Z] Sending build context to Docker daemon  8.392MB[2026-11-30T16:58:19.580Z] Sending build context to Docker daemon   9.44MB[2026-11-30T16:58:19.581Z] Sending build context to Docker daemon  10.49MB[2026-11-30T16:58:19.831Z] Sending build context to Docker daemon  11.01MB[2026-11-30T16:58:20.382Z] Sending build context to Docker daemon  11.54MB[2026-11-30T16:58:20.382Z] Sending build context to Docker daemon  12.06MB[2026-11-30T16:58:20.632Z] Sending build context to Docker daemon  12.59MB[2026-11-30T16:58:20.632Z] Sending build context to Docker daemon  13.64MB[2026-11-30T16:58:20.883Z] Sending build context to Docker daemon  14.69MB[2026-11-30T16:58:21.133Z] Sending build context to Docker daemon  15.73MB[2026-11-30T16:58:21.133Z] Sending build context to Docker daemon  16.78MB[2026-11-30T16:58:21.384Z] Sending build context to Docker daemon  17.31MB[2026-11-30T16:58:21.384Z] Sending build context to Docker daemon  17.83MB[2026-11-30T16:58:21.635Z] Sending build context to Docker daemon  18.88MB[2026-11-30T16:58:21.886Z] Sending build context to Docker daemon  19.41MB[2026-11-30T16:58:22.138Z] Sending build context to Docker daemon  20.45MB[2026-11-30T16:58:22.138Z] Sending build context to Docker daemon   21.5MB[2026-11-30T16:58:22.138Z] Sending build context to Docker daemon  22.03MB[2026-11-30T16:58:22.388Z] Sending build context to Docker daemon  22.55MB[2026-11-30T16:58:22.639Z] Sending build context to Docker daemon   23.6MB[2026-11-30T16:58:22.639Z] Sending build context to Docker daemon  25.74MB[2026-11-30T16:58:22.639Z] Sending build context to Docker daemon  29.19MB[2026-11-30T16:58:22.639Z] 
+[2026-11-30T16:58:22.639Z] Step 1/34 : FROM node:24-alpine AS deps
+[2026-11-30T16:58:22.639Z]  ---> 116b800c3754
+[2026-11-30T16:58:22.639Z] Step 2/34 : WORKDIR /app
+[2026-11-30T16:58:22.890Z]  ---> Using cache
+[2026-11-30T16:58:22.890Z]  ---> 94828ecdb5ba
+[2026-11-30T16:58:22.890Z] Step 3/34 : COPY package.json package-lock.json ./
+[2026-11-30T16:58:22.890Z]  ---> Using cache
+[2026-11-30T16:58:22.890Z]  ---> efdaa8635eb5
+[2026-11-30T16:58:22.890Z] Step 4/34 : RUN npm ci --omit=dev && npm cache clean --force
+[2026-11-30T16:58:22.890Z]  ---> Using cache
+[2026-11-30T16:58:22.890Z]  ---> 3e916b849f3a
+[2026-11-30T16:58:22.890Z] Step 5/34 : FROM node:24-alpine AS test
+[2026-11-30T16:58:22.890Z]  ---> 116b800c3754
+[2026-11-30T16:58:22.890Z] Step 6/34 : WORKDIR /app
+[2026-11-30T16:58:22.890Z]  ---> Using cache
+[2026-11-30T16:58:22.890Z]  ---> 94828ecdb5ba
+[2026-11-30T16:58:22.890Z] Step 7/34 : COPY package.json package-lock.json ./
+[2026-11-30T16:58:22.890Z]  ---> Using cache
+[2026-11-30T16:58:22.890Z]  ---> efdaa8635eb5
+[2026-11-30T16:58:22.890Z] Step 8/34 : RUN npm ci
+[2026-11-30T16:58:23.140Z]  ---> Using cache
+[2026-11-30T16:58:23.140Z]  ---> bad904aed89a
+[2026-11-30T16:58:23.140Z] Step 9/34 : COPY . .
+[2026-11-30T16:58:23.140Z]  ---> Using cache
+[2026-11-30T16:58:23.140Z]  ---> b7e942840477
+[2026-11-30T16:58:23.140Z] Step 10/34 : CMD ["npm", "test"]
+[2026-11-30T16:58:23.140Z]  ---> Using cache
+[2026-11-30T16:58:23.140Z]  ---> 11b28bb4251c
+[2026-11-30T16:58:23.140Z] Step 11/34 : FROM node:24-alpine AS runtime
+[2026-11-30T16:58:23.140Z]  ---> 116b800c3754
+[2026-11-30T16:58:23.140Z] Step 12/34 : ENV NODE_ENV=production
+[2026-11-30T16:58:23.140Z]  ---> Using cache
+[2026-11-30T16:58:23.140Z]  ---> cee6065e570f
+[2026-11-30T16:58:23.140Z] Step 13/34 : WORKDIR /app
+[2026-11-30T16:58:23.140Z]  ---> Using cache
+[2026-11-30T16:58:23.140Z]  ---> 8826f9ccdca4
+[2026-11-30T16:58:23.140Z] Step 14/34 : COPY --from=deps /app/node_modules ./node_modules
+[2026-11-30T16:58:23.391Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> 7487a74654e5
+[2026-11-30T16:58:23.641Z] Step 15/34 : COPY package.json ./
+[2026-11-30T16:58:23.641Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> e993fcb5f48c
+[2026-11-30T16:58:23.641Z] Step 16/34 : COPY src ./src
+[2026-11-30T16:58:23.641Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> bb14ba388dce
+[2026-11-30T16:58:23.641Z] Step 17/34 : COPY scripts ./scripts
+[2026-11-30T16:58:23.641Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> eb2434144ed8
+[2026-11-30T16:58:23.641Z] Step 18/34 : COPY db ./db
+[2026-11-30T16:58:23.641Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> 71791005401c
+[2026-11-30T16:58:23.641Z] Step 19/34 : USER root
+[2026-11-30T16:58:23.641Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> 7e225f6baf88
+[2026-11-30T16:58:23.641Z] Step 20/34 : RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn* 2>/dev/null; true
+[2026-11-30T16:58:23.641Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> 2c19e9aa77c3
+[2026-11-30T16:58:23.641Z] Step 21/34 : RUN mkdir -p /data/uploads && chown -R node:node /data /app
+[2026-11-30T16:58:23.641Z]  ---> Using cache
+[2026-11-30T16:58:23.641Z]  ---> 74f74aa48ed3
+[2026-11-30T16:58:23.641Z] Step 22/34 : USER node
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 66a3750be9c2
+[2026-11-30T16:58:23.892Z] Step 23/34 : EXPOSE 3000
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 1aeeb603c5ee
+[2026-11-30T16:58:23.892Z] Step 24/34 : HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3   CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> b28b8b1db948
+[2026-11-30T16:58:23.892Z] Step 25/34 : CMD ["node", "src/server.js"]
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 078cca6ddef6
+[2026-11-30T16:58:23.892Z] Step 26/34 : FROM mcr.microsoft.com/playwright:v1.64.1-noble AS e2e
+[2026-11-30T16:58:23.892Z]  ---> 2f05f8a73450
+[2026-11-30T16:58:23.892Z] Step 27/34 : WORKDIR /app
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> a167af894b9f
+[2026-11-30T16:58:23.892Z] Step 28/34 : COPY package.json package-lock.json ./
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 2a63130c4405
+[2026-11-30T16:58:23.892Z] Step 29/34 : RUN npm ci
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 44d523599e17
+[2026-11-30T16:58:23.892Z] Step 30/34 : COPY playwright.config.js ./
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> bd67083e1ee6
+[2026-11-30T16:58:23.892Z] Step 31/34 : COPY tests ./tests
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 0a0f16d9686d
+[2026-11-30T16:58:23.892Z] Step 32/34 : COPY frontend/public/imagenes ./frontend/public/imagenes
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 4e7a96a29d18
+[2026-11-30T16:58:23.892Z] Step 33/34 : CMD ["npx", "playwright", "test"]
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 0e4a6f8ab7e6
+[2026-11-30T16:58:23.892Z] Step 34/34 : LABEL com.docker.compose.image.builder=classic
+[2026-11-30T16:58:23.892Z]  ---> Using cache
+[2026-11-30T16:58:23.892Z]  ---> 40e01b208678
+[2026-11-30T16:58:24.142Z] Successfully built 40e01b208678
+[2026-11-30T16:58:24.142Z] Successfully tagged pnk-ci-e2e:latest
+[2026-11-30T16:58:24.142Z]  Image pnk-ci-e2e Built 
+[2026-11-30T16:58:24.142Z]  Image pnk-ci-e2e Built 
+[Pipeline] sh
+[2026-11-30T16:58:24.424Z] + docker compose -p pnk-ci -f docker-compose.yml -f docker-compose.qa.yml -f docker-compose.ci.yml up -d db backend frontend
+[2026-11-30T16:58:24.425Z]  Network pnk-ci_interna Creating 
+[2026-11-30T16:58:24.425Z]  Volume pnk-ci_uploads Creating 
+[2026-11-30T16:58:24.425Z]  Volume pnk-ci_uploads Created 
+[2026-11-30T16:58:24.675Z]  Network pnk-ci_interna Created 
+[2026-11-30T16:58:24.675Z]  Container pnk-ci-db-1 Creating 
+[2026-11-30T16:58:24.675Z]  Container pnk-ci-db-1 Created 
+[2026-11-30T16:58:24.675Z]  Container pnk-ci-backend-1 Creating 
+[2026-11-30T16:58:24.675Z]  Container pnk-ci-backend-1 Created 
+[2026-11-30T16:58:24.675Z]  Container pnk-ci-frontend-1 Creating 
+[2026-11-30T16:58:24.675Z]  Container pnk-ci-frontend-1 Created 
+[2026-11-30T16:58:24.675Z]  Container pnk-ci-db-1 Starting 
+[2026-11-30T16:58:24.925Z]  Container pnk-ci-db-1 Started 
+[2026-11-30T16:58:24.926Z]  Container pnk-ci-db-1 Waiting 
+[2026-11-30T16:58:31.407Z]  Container pnk-ci-db-1 Healthy 
+[2026-11-30T16:58:31.407Z]  Container pnk-ci-backend-1 Starting 
+[2026-11-30T16:58:31.407Z]  Container pnk-ci-backend-1 Started 
+[2026-11-30T16:58:31.407Z]  Container pnk-ci-backend-1 Waiting 
+[2026-11-30T16:58:36.603Z]  Container pnk-ci-backend-1 Healthy 
+[2026-11-30T16:58:36.603Z]  Container pnk-ci-frontend-1 Starting 
+[2026-11-30T16:58:36.603Z]  Container pnk-ci-frontend-1 Started 
+[Pipeline] sh
+[2026-11-30T16:58:36.884Z] + seq 1 40
+[2026-11-30T16:58:36.884Z] + docker inspect -f {{.State.Health.Status}} pnk-ci-backend-1
+[2026-11-30T16:58:36.884Z] + [ healthy = healthy ]
+[2026-11-30T16:58:36.884Z] + docker inspect -f {{.State.Health.Status}} pnk-ci-frontend-1
+[2026-11-30T16:58:36.884Z] + [ starting = healthy ]
+[2026-11-30T16:58:36.884Z] + sleep 3
+[2026-11-30T16:58:40.113Z] + docker inspect -f {{.State.Health.Status}} pnk-ci-backend-1
+[2026-11-30T16:58:40.113Z] + [ healthy = healthy ]
+[2026-11-30T16:58:40.113Z] + docker inspect -f {{.State.Health.Status}} pnk-ci-frontend-1
+[2026-11-30T16:58:40.113Z] + [ starting = healthy ]
+[2026-11-30T16:58:40.113Z] + sleep 3
+[2026-11-30T16:58:43.341Z] + docker inspect -f {{.State.Health.Status}} pnk-ci-backend-1
+[2026-11-30T16:58:43.341Z] + [ healthy = healthy ]
+[2026-11-30T16:58:43.341Z] + docker inspect -f {{.State.Health.Status}} pnk-ci-frontend-1
+[2026-11-30T16:58:43.341Z] + [ healthy = healthy ]
+[2026-11-30T16:58:43.341Z] + exit 0
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (QA: pruebas funcionales (Jest + Supertest))
+[Pipeline] sh
+[2026-11-30T16:58:43.713Z] + docker rm -f ci-tests
+[2026-11-30T16:58:43.713Z] + set +e
+[2026-11-30T16:58:43.713Z] + docker compose -p pnk-ci -f docker-compose.yml -f docker-compose.qa.yml -f docker-compose.ci.yml run --name ci-tests tests
+[2026-11-30T16:58:43.963Z]  Container pnk-ci-db-1 Running 
+[2026-11-30T16:58:43.963Z]  Container pnk-ci-db-1 Waiting 
+[2026-11-30T16:58:43.963Z]  Container pnk-ci-db-1 Healthy 
+[2026-11-30T16:58:43.963Z]  Container ci-tests Creating 
+[2026-11-30T16:58:43.963Z]  Container ci-tests Created 
+[2026-11-30T16:58:44.514Z] 
+[2026-11-30T16:58:44.514Z] > pnk-carta-digital@1.0.0 test
+[2026-11-30T16:58:44.514Z] > jest --runInBand
+[2026-11-30T16:58:44.514Z] 
+[2026-11-30T16:58:52.539Z] PASS tests/funcionales/admin.test.js (5.152 s)
+[2026-11-30T16:58:53.451Z] PASS tests/funcionales/carrito.test.js
+[2026-11-30T16:59:15.252Z] PASS tests/funcionales/auth.test.js (18.347 s)
+[2026-11-30T16:59:15.252Z] PASS tests/funcionales/carta.test.js
+[2026-11-30T16:59:15.252Z] PASS tests/funcionales/comentarios.test.js
+[2026-11-30T16:59:16.163Z] PASS tests/funcionales/rubrica-asvs.test.js
+[2026-11-30T16:59:16.163Z]   ● Console
+[2026-11-30T16:59:16.163Z] 
+[2026-11-30T16:59:16.163Z]     console.log
+[2026-11-30T16:59:16.163Z]       EXTRACTO DE REGISTRO (anonimizado):
+[2026-11-30T16:59:16.163Z]       {"level":30,"time":"2026-11-30T16:59:15.550Z","app":"pnk-carta","categoria":"AUTH","evento":"login_fallido","ip":"x.x.x.x","usuario":"alondra@gmail.com","intentos":1,"msg":"AUTH login_fallido"}
+[2026-11-30T16:59:16.163Z]       {"level":30,"time":"2026-11-30T16:59:15.924Z","app":"pnk-carta","categoria":"AUTH","evento":"login_ok","ip":"x.x.x.x","usuario":"alondra@gmail.com","uid":2,"rol":"cliente","msg":"AUTH login_ok"}
+[2026-11-30T16:59:16.163Z] 
+[2026-11-30T16:59:16.163Z]       at Object.log (tests/funcionales/rubrica-asvs.test.js:127:13)
+[2026-11-30T16:59:16.163Z] 
+[2026-11-30T16:59:16.714Z] PASS tests/funcionales/unidades.test.js
+[2026-11-30T16:59:19.943Z] PASS tests/funcionales/cuenta.test.js
+[2026-11-30T16:59:19.943Z] PASS tests/funcionales/cabeceras.test.js
+[2026-11-30T16:59:22.428Z] PASS tests/funcionales/superadmin.test.js
+[2026-11-30T16:59:22.428Z] PASS tests/funcionales/estado.test.js
+[2026-11-30T16:59:22.428Z] PASS tests/funcionales/cloudflare.test.js
+[2026-11-30T16:59:22.679Z] PASS tests/funcionales/subidas.test.js
+[2026-11-30T16:59:22.679Z] PASS tests/funcionales/seed-admin2.test.js
+[2026-11-30T16:59:22.679Z] 
+[2026-11-30T16:59:22.679Z] Test Suites: 14 passed, 14 total
+[2026-11-30T16:59:22.679Z] Tests:       314 passed, 314 total
+[2026-11-30T16:59:22.679Z] Snapshots:   0 total
+[2026-11-30T16:59:22.679Z] Time:        35.908 s
+[2026-11-30T16:59:22.679Z] Ran all test suites.
+[2026-11-30T16:59:22.929Z] + rc=0
+[2026-11-30T16:59:22.929Z] + docker cp ci-tests:/app/reports/. reports/qa/
+[2026-11-30T16:59:23.180Z] + docker rm -f ci-tests
+[2026-11-30T16:59:23.180Z] + exit 0
+Post stage
+[Pipeline] junit
+[2026-11-30T16:59:23.214Z] Recording test results
+[2026-11-30T16:59:23.279Z] [Checks API] No suitable checks publisher found.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (QA: interfaz React (Vitest + compilacion))
+[Pipeline] sh
+[2026-11-30T16:59:23.675Z] + cd frontend
+[2026-11-30T16:59:23.675Z] + npm test
+[2026-11-30T16:59:23.675Z] 
+[2026-11-30T16:59:23.675Z] > carta-digital-frontend@1.0.0 test
+[2026-11-30T16:59:23.675Z] > vitest run
+[2026-11-30T16:59:23.675Z] 
+[2026-11-30T16:59:24.226Z] 
+[2026-11-30T16:59:24.226Z]  RUN  v5.1.2 /var/jenkins_home/workspace/carta-digital_qa/frontend
+[2026-11-30T16:59:24.226Z] 
+[2026-11-30T16:59:26.089Z]  ✓ src/paginas/Carrito.test.jsx (4 tests) 276ms
+[2026-11-30T16:59:27.001Z]  ✓ src/util.test.js (29 tests) 10ms
+[2026-11-30T16:59:27.001Z] 
+[2026-11-30T16:59:27.001Z]  Test Files  2 passed (2)
+[2026-11-30T16:59:27.001Z]       Tests  33 passed (33)
+[2026-11-30T16:59:27.001Z]    Start at  16:59:24
+[2026-11-30T16:59:27.001Z]    Duration  2.68s (environment 67%, tests 13%, setup 9%, transform 6%, import 4%, worker 1%)
+[2026-11-30T16:59:27.001Z] 
+[2026-11-30T16:59:27.001Z]     Isolate  2 workers spawned · ~945ms startup each (spawn + environment, per file)
+[2026-11-30T16:59:27.001Z]              at least ~945ms faster with isolate: false — reuses workers across files instead of one per file
+[2026-11-30T16:59:27.001Z] 
+[2026-11-30T16:59:27.001Z] + npm run build
+[2026-11-30T16:59:27.251Z] 
+[2026-11-30T16:59:27.251Z] > carta-digital-frontend@1.0.0 build
+[2026-11-30T16:59:27.251Z] > vite build
+[2026-11-30T16:59:27.251Z] 
+[2026-11-30T16:59:27.502Z] vite v8.4.0 building client environment for production...
+[2026-11-30T16:59:27.754Z] transforming...
+[2026-11-30T16:59:27.754Z] ✓ 34 modules transformed.
+[2026-11-30T16:59:28.004Z] rendering chunks...
+[2026-11-30T16:59:28.004Z] computing gzip size...
+[2026-11-30T16:59:28.004Z] dist/index.html                  0.89 kB │ gzip:  0.47 kB
+[2026-11-30T16:59:28.004Z] dist/assets/Admin-DBSw2Bo3.js   17.13 kB │ gzip:  5.33 kB
+[2026-11-30T16:59:28.004Z] dist/assets/index-CJSsVDZl.js  301.06 kB │ gzip: 94.42 kB
+[2026-11-30T16:59:28.004Z] 
+[2026-11-30T16:59:28.004Z] ✓ built in 485ms
+[2026-11-30T16:59:28.255Z] + grep -rEq AKIA[0-9A-Z]{16}|aws_secret_access_key|BEGIN (RSA |EC )?PRIVATE KEY|SESSION_SECRET|DB_PASSWORD dist
+[2026-11-30T16:59:28.255Z] + echo Paquete React sin secretos
+[2026-11-30T16:59:28.255Z] Paquete React sin secretos
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (QA: extremo a extremo (Playwright))
+[Pipeline] sh
+[2026-11-30T16:59:28.686Z] + docker rm -f ci-e2e
+[2026-11-30T16:59:28.686Z] + set +e
+[2026-11-30T16:59:28.686Z] + docker compose -p pnk-ci -f docker-compose.yml -f docker-compose.qa.yml -f docker-compose.ci.yml run --name ci-e2e -e EVIDENCIA_DIR=/tmp/evidencia e2e
+[2026-11-30T16:59:28.937Z]  Container pnk-ci-db-1 Running 
+[2026-11-30T16:59:28.937Z]  Container pnk-ci-backend-1 Running 
+[2026-11-30T16:59:28.937Z]  Container pnk-ci-frontend-1 Running 
+[2026-11-30T16:59:28.937Z]  Container pnk-ci-db-1 Waiting 
+[2026-11-30T16:59:28.937Z]  Container pnk-ci-db-1 Healthy 
+[2026-11-30T16:59:28.937Z]  Container pnk-ci-backend-1 Waiting 
+[2026-11-30T16:59:28.937Z]  Container pnk-ci-backend-1 Healthy 
+[2026-11-30T16:59:29.187Z]  Container pnk-ci-frontend-1 Waiting 
+[2026-11-30T16:59:29.187Z]  Container pnk-ci-frontend-1 Healthy 
+[2026-11-30T16:59:29.187Z]  Container ci-e2e Creating 
+[2026-11-30T16:59:29.187Z]  Container ci-e2e Created 
+[2026-11-30T16:59:31.672Z] 
+[2026-11-30T16:59:31.672Z] Running 13 tests using 1 worker
+[2026-11-30T16:59:31.672Z] 
+[2026-11-30T16:59:34.901Z]   ✓   1 tests/e2e/flujo-completo.spec.js:17:3 › Carta digital: flujo de un cliente y del administrador › RF-01 la carta del restaurante 1 se muestra completa (2.0s)
+[2026-11-30T16:59:36.763Z]   ✓   2 tests/e2e/flujo-completo.spec.js:36:3 › Carta digital: flujo de un cliente y del administrador › RF-04 un login incorrecto muestra un mensaje generico (1.9s)
+[2026-11-30T16:59:44.789Z]   ✓   3 tests/e2e/flujo-completo.spec.js:45:3 › Carta digital: flujo de un cliente y del administrador › RF-03 agregar productos al carrito y revisarlos (8.0s)
+[2026-11-30T16:59:52.815Z]   ✓   4 tests/e2e/flujo-completo.spec.js:61:3 › Carta digital: flujo de un cliente y del administrador › RF-03 cambiar la cantidad con los botones - / + (UPDATE) (8.1s)
+[2026-11-30T16:59:54.678Z]   ✓   5 tests/e2e/flujo-completo.spec.js:83:3 › Carta digital: flujo de un cliente y del administrador › RF-03 eliminar un producto y vaciar el carrito (1.7s)
+[2026-11-30T16:59:56.540Z]   ✓   6 tests/e2e/flujo-completo.spec.js:102:3 › Carta digital: flujo de un cliente y del administrador › RF-04 / RF-05 iniciar sesion y comentar (el HTML se muestra como texto) (2.2s)
+[2026-11-30T16:59:57.883Z]   ✓   7 tests/e2e/flujo-completo.spec.js:117:3 › Carta digital: flujo de un cliente y del administrador › RF-04 cerrar sesion (1.2s)
+[2026-11-30T17:00:03.079Z]   ✓   8 tests/e2e/flujo-completo.spec.js:126:3 › Carta digital: flujo de un cliente y del administrador › RF-06 el administrador crea un producto con foto y aparece en la carta (5.1s)
+[2026-11-30T17:00:04.942Z]   ✓   9 tests/e2e/flujo-completo.spec.js:157:3 › Carta digital: flujo de un cliente y del administrador › RF-06 el administrador elimina el producto creado (2.0s)
+[2026-11-30T17:00:06.286Z]   ✓  10 tests/e2e/flujo-completo.spec.js:175:3 › Carta digital: flujo de un cliente y del administrador › ASVS V8 un cliente sin rol de administrador no accede al panel (1.3s)
+[2026-11-30T17:00:06.536Z]   ✓  11 tests/e2e/flujo-completo.spec.js:190:3 › Carta digital: flujo de un cliente y del administrador › ASVS V2 una inyeccion SQL en la URL responde 404 sin detalles tecnicos (413ms)
+[2026-11-30T17:00:10.659Z]   ✓  12 tests/e2e/flujo-completo.spec.js:199:3 › Consola del backend (/api/) › estado en vivo y CRUD de categorias contra la API (crear, editar, eliminar) (3.3s)
+[2026-11-30T17:00:12.521Z]   ✓  13 tests/e2e/flujo-completo.spec.js:247:3 › Privacidad (Ley 19.628 / 21.719) › aviso de privacidad accesible desde el pie y panel "Mis datos" con sesion (2.5s)
+[2026-11-30T17:00:12.521Z] 
+[2026-11-30T17:00:12.521Z]   13 passed (41.4s)
+[2026-11-30T17:00:12.772Z] + rc=0
+[2026-11-30T17:00:12.772Z] + mkdir -p reports/qa/e2e reports/qa/evidencia
+[2026-11-30T17:00:12.772Z] + docker cp ci-e2e:/app/reports/. reports/qa/e2e/
+[2026-11-30T17:00:13.022Z] + docker cp ci-e2e:/tmp/evidencia/. reports/qa/evidencia/
+[2026-11-30T17:00:13.022Z] + docker rm -f ci-e2e
+[2026-11-30T17:00:13.022Z] + exit 0
+Post stage
+[Pipeline] junit
+[2026-11-30T17:00:13.049Z] Recording test results
+[2026-11-30T17:00:13.081Z] [Checks API] No suitable checks publisher found.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Filtro de seguridad)
+[Pipeline] parallel
+[Pipeline] { (Branch: Secretos (Gitleaks))
+[Pipeline] { (Branch: Dependencias (npm audit + OSV))
+[Pipeline] { (Branch: Librerias deprecadas)
+[Pipeline] { (Branch: OWASP Dependency-Check)
+[Pipeline] { (Branch: Imagen (Trivy: CVE / CWE))
+[Pipeline] { (Branch: DAST (OWASP ZAP baseline))
+[Pipeline] stage
+[Pipeline] { (Secretos (Gitleaks))
+[Pipeline] stage
+[Pipeline] { (Dependencias (npm audit + OSV))
+[Pipeline] stage
+[Pipeline] { (Librerias deprecadas)
+[Pipeline] stage
+[Pipeline] { (OWASP Dependency-Check)
+[Pipeline] stage
+[Pipeline] { (Imagen (Trivy: CVE / CWE))
+[Pipeline] stage
+[Pipeline] { (DAST (OWASP ZAP baseline))
+[Pipeline] fileExists
+[Pipeline] catchError
+[Pipeline] {
+[Pipeline] catchError
+[Pipeline] {
+[Pipeline] catchError
+[Pipeline] {
+[Pipeline] catchError
+[Pipeline] {
+[Pipeline] catchError
+[Pipeline] {
+[Pipeline] sh
+[Pipeline] sh
+[Pipeline] sh
+[Pipeline] sh
+[Pipeline] sh
+[2026-11-30T17:00:13.981Z] + docker run --rm --volumes-from pnk-jenkins -w /var/jenkins_home/workspace/carta-digital_qa ghcr.io/gitleaks/gitleaks:latest detect --source . --config .gitleaks.toml --redact --exit-code 1 --report-format json --report-path reports/seguridad/gitleaks.json
+[2026-11-30T17:00:14.019Z] + set +e
+[2026-11-30T17:00:14.019Z] + npm audit --omit=dev --audit-level=high --json
+[2026-11-30T17:00:14.071Z] + node scripts/revisar-deprecadas.js
+Stage "OWASP Dependency-Check" skipped due to when conditional
+[2026-11-30T17:00:14.152Z] + set +e
+[2026-11-30T17:00:14.152Z] + rc=0
+[2026-11-30T17:00:14.152Z] + echo carta-backend:latest
+[2026-11-30T17:00:14.152Z] + cut -d: -f1
+[2026-11-30T17:00:14.152Z] + nombre=carta-backend
+[2026-11-30T17:00:14.152Z] + docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy_cache:/root/.cache/ docker.io/aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format json carta-backend:latest
+[Pipeline] getContext
+[2026-11-30T17:00:14.219Z] + docker rm -f ci-zap
+[Pipeline] }
+[2026-11-30T17:00:14.469Z] + docker volume rm -f zap_wrk
+[2026-11-30T17:00:14.579Z] 
+[2026-11-30T17:00:14.579Z]     ○
+[2026-11-30T17:00:14.579Z]     │╲
+[2026-11-30T17:00:14.579Z]     │ ○
+[2026-11-30T17:00:14.579Z]     ○ ░
+[2026-11-30T17:00:14.579Z]     ░    gitleaks
+[2026-11-30T17:00:14.579Z] 
+[2026-11-30T17:00:14.722Z] + set +e
+[2026-11-30T17:00:14.722Z] + docker create --name ci-zap --network pnk-ci_interna -u root -v zap_wrk:/zap/wrk ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://carta:8080/restaurantes/africa-restobar -c zap-rules.conf -r zap.html -J zap.json -j
+[2026-11-30T17:00:15.278Z] + docker cp security/zap-rules.conf ci-zap:/zap/wrk/zap-rules.conf
+[Pipeline] // stage
+[2026-11-30T17:00:15.836Z] + docker start -a ci-zap
+[2026-11-30T17:00:16.692Z] 2026-11-30T17:00:16Z	INFO	[vuln] Vulnerability scanning is enabled
+[2026-11-30T17:00:16.692Z] 2026-11-30T17:00:16Z	INFO	[secret] Secret scanning is enabled
+[2026-11-30T17:00:16.692Z] 2026-11-30T17:00:16Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+[2026-11-30T17:00:16.692Z] 2026-11-30T17:00:16Z	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+[Pipeline] }
+[2026-11-30T17:00:24.802Z] 2026-11-30T17:00:24Z	INFO	Detected OS	family="alpine" version="3.24.4"
+[2026-11-30T17:00:24.802Z] 2026-11-30T17:00:24Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=19
+[2026-11-30T17:00:24.802Z] 2026-11-30T17:00:24Z	INFO	Number of language-specific files	num=1
+[2026-11-30T17:00:24.802Z] 2026-11-30T17:00:24Z	INFO	[node-pkg] Detecting vulnerabilities...
+[2026-11-30T17:00:24.802Z] 2026-11-30T17:00:24Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.
+[2026-11-30T17:00:25.055Z] + docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy_cache:/root/.cache/ docker.io/aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 carta-backend:latest
+[2026-11-30T17:00:26.966Z] 2026-11-30T17:00:26Z	INFO	[vuln] Vulnerability scanning is enabled
+[2026-11-30T17:00:26.966Z] 2026-11-30T17:00:26Z	INFO	[secret] Secret scanning is enabled
+[2026-11-30T17:00:26.966Z] 2026-11-30T17:00:26Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+[2026-11-30T17:00:26.966Z] 2026-11-30T17:00:26Z	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+[2026-11-30T17:00:27.244Z] 2026-11-30T17:00:27Z	INFO	Detected OS	family="alpine" version="3.24.4"
+[2026-11-30T17:00:27.244Z] 2026-11-30T17:00:27Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=19
+[2026-11-30T17:00:27.244Z] 2026-11-30T17:00:27Z	INFO	Number of language-specific files	num=1
+[2026-11-30T17:00:27.244Z] 2026-11-30T17:00:27Z	INFO	[node-pkg] Detecting vulnerabilities...
+[2026-11-30T17:00:27.244Z] 2026-11-30T17:00:27Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.
+[2026-11-30T17:00:27.506Z] 
+[2026-11-30T17:00:27.506Z] Report Summary
+[2026-11-30T17:00:27.506Z] 
+[2026-11-30T17:00:27.506Z] ┌───────────────────────────────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+[2026-11-30T17:00:27.506Z] │                                Target                                 │   Type   │ Vulnerabilities │ Secrets │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ carta-backend:latest (alpine 3.24.4)                                  │  alpine  │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/@pinojs/redact/package.json                          │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/accepts/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/append-field/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/array-flatten/package.json                           │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/atomic-sleep/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/body-parser/node_modules/debug/package.json          │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/body-parser/node_modules/ms/package.json             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/body-parser/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/busboy/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/bytes/package.json                                   │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/call-bind-apply-helpers/package.json                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/call-bound/package.json                              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/connect-pg-simple/package.json                       │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/content-disposition/package.json                     │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/content-type/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/cookie-signature/package.json                        │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/cookie/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/depd/package.json                                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/destroy/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/dunder-proto/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/ee-first/package.json                                │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/encodeurl/package.json                               │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/es-define-property/package.json                      │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/es-errors/package.json                               │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/es-object-atoms/package.json                         │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/escape-html/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/etag/package.json                                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/express-session/node_modules/debug/package.json      │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/express-session/node_modules/ms/package.json         │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/express-session/package.json                         │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/express/node_modules/debug/package.json              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/express/node_modules/ms/package.json                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.506Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.506Z] │ app/node_modules/express/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/finalhandler/node_modules/debug/package.json         │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/finalhandler/node_modules/ms/package.json            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/finalhandler/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/forwarded/package.json                               │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/fresh/package.json                                   │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/function-bind/package.json                           │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/get-intrinsic/package.json                           │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/get-proto/package.json                               │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/gopd/package.json                                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/has-symbols/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/hasown/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.553Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.553Z] │ app/node_modules/helmet/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/http-errors/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/iconv-lite/package.json                              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/inherits/package.json                                │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/ipaddr.js/package.json                               │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/math-intrinsics/package.json                         │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/media-typer/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/merge-descriptors/package.json                       │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/methods/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/mime-db/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/mime-types/package.json                              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/mime/package.json                                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/ms/package.json                                      │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/multer/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/negotiator/package.json                              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/object-inspect/package.json                          │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/on-exit-leak-free/package.json                       │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/on-finished/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/on-headers/package.json                              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/parseurl/package.json                                │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/path-to-regexp/package.json                          │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pg-cloudflare/package.json                           │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pg-connection-string/package.json                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pg-int8/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pg-pool/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pg-protocol/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pg-types/package.json                                │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pg/package.json                                      │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pgpass/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pino-abstract-transport/package.json                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pino-std-serializers/package.json                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pino/package.json                                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/pino/test/fixtures/transport/package.json            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/postgres-array/package.json                          │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/postgres-bytea/package.json                          │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/postgres-date/package.json                           │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/postgres-interval/package.json                       │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/process-warning/package.json                         │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/proxy-addr/package.json                              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/qs/package.json                                      │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/quick-format-unescaped/package.json                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/random-bytes/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/range-parser/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/raw-body/package.json                                │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/real-require/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.554Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.554Z] │ app/node_modules/safe-buffer/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/safe-stable-stringify/package.json                   │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/safer-buffer/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/send/node_modules/debug/node_modules/ms/package.json │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/send/node_modules/debug/package.json                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/send/package.json                                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/serve-static/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/setprototypeof/package.json                          │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/side-channel-list/package.json                       │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/side-channel-map/package.json                        │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/side-channel-weakmap/package.json                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/side-channel/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/sonic-boom/package.json                              │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/split2/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/statuses/package.json                                │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/streamsearch/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.597Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.597Z] │ app/node_modules/thread-stream/package.json                           │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/toidentifier/package.json                            │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/type-is/package.json                                 │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/uid-safe/package.json                                │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/unpipe/package.json                                  │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/utils-merge/package.json                             │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/vary/package.json                                    │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/xtend/package.json                                   │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/node_modules/zod/package.json                                     │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] ├───────────────────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:27.598Z] │ app/package.json                                                      │ node-pkg │        0        │    -    │
+[2026-11-30T17:00:27.598Z] └───────────────────────────────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+[2026-11-30T17:00:27.598Z] Legend:
+[2026-11-30T17:00:27.598Z] - '-': Not scanned
+[2026-11-30T17:00:27.598Z] - '0': Clean (no security findings detected)
+[2026-11-30T17:00:27.598Z] 
+[2026-11-30T17:00:27.864Z] + echo carta-frontend:local
+[2026-11-30T17:00:27.864Z] + cut -d: -f1
+[2026-11-30T17:00:27.864Z] + nombre=carta-frontend
+[2026-11-30T17:00:27.864Z] + docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy_cache:/root/.cache/ docker.io/aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format json carta-frontend:local
+[2026-11-30T17:00:29.775Z] 2026-11-30T17:00:29Z	INFO	[vuln] Vulnerability scanning is enabled
+[2026-11-30T17:00:29.775Z] 2026-11-30T17:00:29Z	INFO	[secret] Secret scanning is enabled
+[2026-11-30T17:00:29.775Z] 2026-11-30T17:00:29Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+[2026-11-30T17:00:29.775Z] 2026-11-30T17:00:29Z	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+[2026-11-30T17:00:35.031Z] 2026-11-30T17:00:34Z	INFO	Detected OS	family="alpine" version="3.24.2"
+[2026-11-30T17:00:35.031Z] 2026-11-30T17:00:34Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=31
+[2026-11-30T17:00:35.031Z] 2026-11-30T17:00:34Z	INFO	Number of language-specific files	num=0
+[2026-11-30T17:00:35.302Z] + docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy_cache:/root/.cache/ docker.io/aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 carta-frontend:local
+[2026-11-30T17:00:38.589Z] 2026-11-30T17:00:38Z	INFO	[vuln] Vulnerability scanning is enabled
+[2026-11-30T17:00:38.589Z] 2026-11-30T17:00:38Z	INFO	[secret] Secret scanning is enabled
+[2026-11-30T17:00:38.589Z] 2026-11-30T17:00:38Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+[2026-11-30T17:00:38.589Z] 2026-11-30T17:00:38Z	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+[2026-11-30T17:00:38.846Z] 2026-11-30T17:00:38Z	INFO	Detected OS	family="alpine" version="3.24.2"
+[2026-11-30T17:00:38.846Z] 2026-11-30T17:00:38Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=31
+[2026-11-30T17:00:38.846Z] 2026-11-30T17:00:38Z	INFO	Number of language-specific files	num=0
+[2026-11-30T17:00:38.846Z] 
+[2026-11-30T17:00:38.846Z] Report Summary
+[2026-11-30T17:00:38.846Z] 
+[2026-11-30T17:00:38.846Z] ┌──────────────────────────────────────┬────────┬─────────────────┬─────────┐
+[2026-11-30T17:00:38.846Z] │                Target                │  Type  │ Vulnerabilities │ Secrets │
+[2026-11-30T17:00:38.846Z] ├──────────────────────────────────────┼────────┼─────────────────┼─────────┤
+[2026-11-30T17:00:38.846Z] │ carta-frontend:local (alpine 3.24.2) │ alpine │        0        │    -    │
+[2026-11-30T17:00:38.846Z] └──────────────────────────────────────┴────────┴─────────────────┴─────────┘
+[2026-11-30T17:00:38.846Z] Legend:
+[2026-11-30T17:00:38.846Z] - '-': Not scanned
+[2026-11-30T17:00:38.846Z] - '0': Clean (no security findings detected)
+[2026-11-30T17:00:38.846Z] 
+[2026-11-30T17:00:39.777Z] + exit 0
+[Pipeline] }
+[2026-11-30T17:00:40.533Z] + npm audit --omit=dev --audit-level=high
+[Pipeline] // catchError
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[2026-11-30T17:00:46.676Z] 5:00PM INF 109 commits scanned.
+[2026-11-30T17:00:46.676Z] 5:00PM INF scanned ~5505036 bytes (5.51 MB) in 28.3s
+[2026-11-30T17:00:46.676Z] 5:00PM INF no leaks found
+[Pipeline] }
+[Pipeline] // catchError
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[2026-11-30T17:00:52.689Z] found 0 vulnerabilities
+[2026-11-30T17:00:52.690Z] + rc1=0
+[2026-11-30T17:00:52.690Z] + cd frontend
+[2026-11-30T17:00:52.690Z] + npm audit --omit=dev --audit-level=high --json
+[2026-11-30T17:01:00.749Z] + npm audit --omit=dev --audit-level=high
+[2026-11-30T17:01:07.273Z] found 0 vulnerabilities
+[2026-11-30T17:01:07.273Z] + rc1=0
+[2026-11-30T17:01:07.273Z] + docker run --rm --volumes-from pnk-jenkins -w /var/jenkins_home/workspace/carta-digital_qa ghcr.io/google/osv-scanner:latest scan source --lockfile package-lock.json --lockfile frontend/package-lock.json --format json --output reports/seguridad/osv-scanner.json
+[2026-11-30T17:01:08.637Z] Warning: --output has been deprecated in favor of --output-file
+[2026-11-30T17:01:08.637Z] Starting filesystem walk for root: /
+[2026-11-30T17:01:08.637Z] Scanned /var/jenkins_home/workspace/carta-digital_qa/package-lock.json file and found 619 packages
+[2026-11-30T17:01:08.637Z] Scanned /var/jenkins_home/workspace/carta-digital_qa/frontend/package-lock.json file and found 121 packages
+[2026-11-30T17:01:08.637Z] End status: 0 dirs visited, 2 inodes visited, 2 Extract calls, 248.646777ms elapsed, 248.646889ms wall time
+[2026-11-30T17:01:10.514Z] + docker run --rm --volumes-from pnk-jenkins -w /var/jenkins_home/workspace/carta-digital_qa ghcr.io/google/osv-scanner:latest scan source --lockfile package-lock.json --lockfile frontend/package-lock.json
+[2026-11-30T17:01:11.911Z] Starting filesystem walk for root: /
+[2026-11-30T17:01:12.172Z] Scanned /var/jenkins_home/workspace/carta-digital_qa/package-lock.json file and found 619 packages
+[2026-11-30T17:01:12.172Z] Scanned /var/jenkins_home/workspace/carta-digital_qa/frontend/package-lock.json file and found 121 packages
+[2026-11-30T17:01:12.172Z] End status: 0 dirs visited, 2 inodes visited, 2 Extract calls, 348.366849ms elapsed, 348.367055ms wall time
+[2026-11-30T17:01:13.552Z] 
+[2026-11-30T17:01:13.552Z] Total 4 packages affected by 4 known vulnerabilities (0 Critical, 0 High, 4 Medium, 0 Low, 0 Unknown) from 1 ecosystem.
+[2026-11-30T17:01:13.552Z] 4 vulnerabilities can be fixed.
+[2026-11-30T17:01:13.552Z] 
+[2026-11-30T17:01:13.552Z] +-------------------------------------+------+-----------+-----------------+---------+---------------+-------------------+
+[2026-11-30T17:01:13.552Z] | OSV URL                             | CVSS | ECOSYSTEM | PACKAGE         | VERSION | FIXED VERSION | SOURCE            |
+[2026-11-30T17:01:13.552Z] +-------------------------------------+------+-----------+-----------------+---------+---------------+-------------------+
+[2026-11-30T17:01:13.552Z] | https://osv.dev/GHSA-3g3m-2fjr-6pw4 | 6.3  | npm       | glob (dev)      | 10.5.0  | 13.0.7        | package-lock.json |
+[2026-11-30T17:01:13.552Z] | https://osv.dev/GHSA-3g3m-2fjr-6pw4 | 6.3  | npm       | glob (dev)      | 13.0.6  | 13.0.7        | package-lock.json |
+[2026-11-30T17:01:13.552Z] | https://osv.dev/GHSA-g3hv-75wg-m249 | 6.9  | npm       | minimatch (dev) | 10.2.6  | 11.0.1        | package-lock.json |
+[2026-11-30T17:01:13.552Z] | https://osv.dev/GHSA-g3hv-75wg-m249 | 6.9  | npm       | minimatch (dev) | 9.0.9   | 11.0.1        | package-lock.json |
+[2026-11-30T17:01:13.552Z] +-------------------------------------+------+-----------+-----------------+---------+---------------+-------------------+
+[2026-11-30T17:01:13.804Z] + jq [.results[].packages[].groups[] | select((.max_severity | tonumber? // 0) >= 7)] | length reports/seguridad/osv-scanner.json
+[2026-11-30T17:01:14.055Z] + ALTAS=0
+[2026-11-30T17:01:14.055Z] + echo OSV: vulnerabilidades con CVSS >= 7: 0
+[2026-11-30T17:01:14.055Z] OSV: vulnerabilidades con CVSS >= 7: 0
+[2026-11-30T17:01:14.055Z] + [ 0 = 0 ]
+[2026-11-30T17:01:14.055Z] + rc2=0
+[2026-11-30T17:01:14.055Z] + [ 0 -eq 0 ]
+[2026-11-30T17:01:14.055Z] + [ 0 -eq 0 ]
+[Pipeline] }
+[Pipeline] // catchError
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[2026-11-30T17:02:05.459Z] Dependencias de produccion revisadas: 112
+[2026-11-30T17:02:05.459Z] OK: ninguna dependencia de produccion esta deprecada.
+[Pipeline] }
+[Pipeline] // catchError
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[2026-11-30T17:02:22.247Z] Using the Automation Framework
+[2026-11-30T17:02:22.247Z] Total of 19 URLs
+[2026-11-30T17:02:22.247Z] PASS: Vulnerable JS Library (Powered by Retire.js) [10003]
+[2026-11-30T17:02:22.247Z] PASS: In Page Banner Information Leak [10009]
+[2026-11-30T17:02:22.247Z] PASS: Cookie No HttpOnly Flag [10010]
+[2026-11-30T17:02:22.247Z] PASS: Cookie Without Secure Flag [10011]
+[2026-11-30T17:02:22.247Z] PASS: Re-examine Cache-control Directives [10015]
+[2026-11-30T17:02:22.247Z] PASS: Cross-Domain JavaScript Source File Inclusion [10017]
+[2026-11-30T17:02:22.247Z] PASS: Content-Type Header Missing [10019]
+[2026-11-30T17:02:22.247Z] PASS: Anti-clickjacking Header [10020]
+[2026-11-30T17:02:22.247Z] PASS: X-Content-Type-Options Header Missing [10021]
+[2026-11-30T17:02:22.247Z] PASS: Information Disclosure - Debug Error Messages [10023]
+[2026-11-30T17:02:22.247Z] PASS: Information Disclosure - Sensitive Information in URL [10024]
+[2026-11-30T17:02:22.247Z] PASS: Information Disclosure - Sensitive Information in HTTP Referrer Header [10025]
+[2026-11-30T17:02:22.247Z] PASS: HTTP Parameter Override [10026]
+[2026-11-30T17:02:22.247Z] PASS: Off-site Redirect [10028]
+[2026-11-30T17:02:22.247Z] PASS: Cookie Poisoning [10029]
+[2026-11-30T17:02:22.247Z] PASS: User Controllable Charset [10030]
+[2026-11-30T17:02:22.247Z] PASS: User Controllable HTML Element Attribute (Potential XSS) [10031]
+[2026-11-30T17:02:22.247Z] PASS: Viewstate [10032]
+[2026-11-30T17:02:22.247Z] PASS: Directory Browsing [10033]
+[2026-11-30T17:02:22.247Z] PASS: Heartbleed OpenSSL Vulnerability (Indicative) [10034]
+[2026-11-30T17:02:22.247Z] PASS: Strict-Transport-Security Header [10035]
+[2026-11-30T17:02:22.247Z] PASS: HTTP Server Response Header [10036]
+[2026-11-30T17:02:22.247Z] PASS: Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s) [10037]
+[2026-11-30T17:02:22.247Z] PASS: Content Security Policy (CSP) Header Not Set [10038]
+[2026-11-30T17:02:22.247Z] PASS: X-Backend-Server Header Information Leak [10039]
+[2026-11-30T17:02:22.247Z] PASS: Secure Pages Include Mixed Content [10040]
+[2026-11-30T17:02:22.247Z] PASS: HTTP to HTTPS Insecure Transition in Form Post [10041]
+[2026-11-30T17:02:22.247Z] PASS: HTTPS to HTTP Insecure Transition in Form Post [10042]
+[2026-11-30T17:02:22.247Z] PASS: User Controllable JavaScript Event (XSS) [10043]
+[2026-11-30T17:02:22.247Z] PASS: Big Redirect Detected (Potential Sensitive Information Leak) [10044]
+[2026-11-30T17:02:22.247Z] PASS: Retrieved from Cache [10050]
+[2026-11-30T17:02:22.247Z] PASS: X-ChromeLogger-Data (XCOLD) Header Information Leak [10052]
+[2026-11-30T17:02:22.247Z] PASS: Cookie without SameSite Attribute [10054]
+[2026-11-30T17:02:22.247Z] PASS: CSP [10055]
+[2026-11-30T17:02:22.247Z] PASS: X-Debug-Token Information Leak [10056]
+[2026-11-30T17:02:22.247Z] PASS: Username Hash Found [10057]
+[2026-11-30T17:02:22.247Z] PASS: X-AspNet-Version Response Header [10061]
+[2026-11-30T17:02:22.247Z] PASS: PII Disclosure [10062]
+[2026-11-30T17:02:22.247Z] PASS: Permissions Policy Header Not Set [10063]
+[2026-11-30T17:02:22.247Z] PASS: Timestamp Disclosure [10096]
+[2026-11-30T17:02:22.247Z] PASS: Hash Disclosure [10097]
+[2026-11-30T17:02:22.247Z] PASS: Cross-Domain Misconfiguration [10098]
+[2026-11-30T17:02:22.247Z] PASS: Source Code Disclosure [10099]
+[2026-11-30T17:02:22.247Z] PASS: Weak Authentication Method [10105]
+[2026-11-30T17:02:22.247Z] PASS: Reverse Tabnabbing [10108]
+[2026-11-30T17:02:22.247Z] PASS: Dangerous JS Functions [10110]
+[2026-11-30T17:02:22.247Z] PASS: Authentication Request Identified [10111]
+[2026-11-30T17:02:22.247Z] PASS: Session Management Response Identified [10112]
+[2026-11-30T17:02:22.247Z] PASS: Verification Request Identified [10113]
+[2026-11-30T17:02:22.247Z] PASS: Script Served From Malicious Domain (polyfill) [10115]
+[2026-11-30T17:02:22.247Z] PASS: ZAP is Out of Date [10116]
+[2026-11-30T17:02:22.247Z] PASS: Absence of Anti-CSRF Tokens [10202]
+[2026-11-30T17:02:22.247Z] PASS: Private IP Disclosure [2]
+[2026-11-30T17:02:22.247Z] PASS: Server Side Technology Version with Known Vulnerabilities [20020]
+[2026-11-30T17:02:22.247Z] PASS: Session ID in URL Rewrite [3]
+[2026-11-30T17:02:22.247Z] PASS: Script Passive Scan Rules [50001]
+[2026-11-30T17:02:22.247Z] PASS: Stats Passive Scan Rule [50003]
+[2026-11-30T17:02:22.247Z] PASS: Insecure JSF ViewState [90001]
+[2026-11-30T17:02:22.247Z] PASS: Java Serialization Object [90002]
+[2026-11-30T17:02:22.247Z] PASS: Sub Resource Integrity Attribute Missing [90003]
+[2026-11-30T17:02:22.247Z] PASS: Charset Mismatch [90011]
+[2026-11-30T17:02:22.247Z] PASS: Application Error Disclosure [90022]
+[2026-11-30T17:02:22.247Z] PASS: WSDL File Detection [90030]
+[2026-11-30T17:02:22.247Z] PASS: Loosely Scoped Cookie [90033]
+[2026-11-30T17:02:22.247Z] WARN-NEW: Information Disclosure - Suspicious Comments [10027] x 1 
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/assets/index-CJSsVDZl.js (200 OK)
+[2026-11-30T17:02:22.247Z] WARN-NEW: Non-Storable Content [10049] x 11 
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/ (302 Found)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/css/carrito-moderno.css (200 OK)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/css/carta-moderna.css (200 OK)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/css/restaurantes.css (200 OK)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/vendors/bootstrap/bootstrap.min.css (200 OK)
+[2026-11-30T17:02:22.247Z] WARN-NEW: Modern Web Application [10109] x 4 
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/restaurantes (200 OK)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/restaurantes/africa-restobar (200 OK)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/robots.txt (404 Not Found)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/sitemap.xml (404 Not Found)
+[2026-11-30T17:02:22.247Z] WARN-NEW: Cross-Origin-Embedder-Policy Header Missing or Invalid [90004] x 3 
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/ (200 OK)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/restaurantes (200 OK)
+[2026-11-30T17:02:22.247Z] 	http://carta:8080/restaurantes/africa-restobar (200 OK)
+[2026-11-30T17:02:22.247Z] FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 4	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 64
+[2026-11-30T17:02:22.247Z] + rc=2
+[2026-11-30T17:02:22.247Z] + docker cp ci-zap:/zap/wrk/zap.html reports/seguridad/zap.html
+[2026-11-30T17:02:22.247Z] + docker cp ci-zap:/zap/wrk/zap.json reports/seguridad/zap.json
+[2026-11-30T17:02:22.247Z] + docker rm -f ci-zap
+[2026-11-30T17:02:22.247Z] + docker volume rm -f zap_wrk
+[2026-11-30T17:02:22.247Z] + [ -s reports/seguridad/zap.json ]
+[2026-11-30T17:02:22.247Z] + [ 2 -eq 0 ]
+[2026-11-30T17:02:22.247Z] + [ 2 -eq 2 ]
+[Pipeline] }
+[Pipeline] // catchError
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // parallel
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Aprobacion del despliegue)
+[Pipeline] timeout
+[2026-11-30T17:02:22.682Z] Timeout set to expire in 20 min
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // timeout
+Stage "Aprobacion del despliegue" skipped due to when conditional
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Despliegue a produccion)
+Stage "Despliegue a produccion" skipped due to when conditional
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
+[2026-11-30T17:02:23.410Z] + docker compose -p pnk-ci -f docker-compose.yml -f docker-compose.qa.yml -f docker-compose.ci.yml down -v --remove-orphans
+[2026-11-30T17:02:23.410Z]  Container pnk-ci-frontend-1 Stopping 
+[2026-11-30T17:02:23.660Z]  Container pnk-ci-frontend-1 Stopped 
+[2026-11-30T17:02:23.660Z]  Container pnk-ci-frontend-1 Removing 
+[2026-11-30T17:02:23.660Z]  Container pnk-ci-frontend-1 Removed 
+[2026-11-30T17:02:23.660Z]  Container pnk-ci-backend-1 Stopping 
+[2026-11-30T17:02:23.912Z]  Container pnk-ci-backend-1 Stopped 
+[2026-11-30T17:02:23.912Z]  Container pnk-ci-backend-1 Removing 
+[2026-11-30T17:02:23.912Z]  Container pnk-ci-backend-1 Removed 
+[2026-11-30T17:02:23.912Z]  Container pnk-ci-db-1 Stopping 
+[2026-11-30T17:02:24.162Z]  Container pnk-ci-db-1 Stopped 
+[2026-11-30T17:02:24.162Z]  Container pnk-ci-db-1 Removing 
+[2026-11-30T17:02:24.162Z]  Container pnk-ci-db-1 Removed 
+[2026-11-30T17:02:24.162Z]  Volume pnk-ci_uploads Removing 
+[2026-11-30T17:02:24.162Z]  Network pnk-ci_interna Removing 
+[2026-11-30T17:02:24.162Z]  Volume pnk-ci_uploads Removed 
+[2026-11-30T17:02:24.413Z]  Network pnk-ci_interna Removed 
+[Pipeline] sh
+[2026-11-30T17:02:24.714Z] + echo # Resumen del pipeline #2
+[2026-11-30T17:02:24.714Z] + echo
+[2026-11-30T17:02:24.714Z] + echo ## Hallazgos
+[2026-11-30T17:02:24.714Z] + [ -f reports/seguridad/npm-audit.json ]
+[2026-11-30T17:02:24.714Z] + jq -r "- npm audit: " + (.metadata.vulnerabilities|tostring) reports/seguridad/npm-audit.json
+[2026-11-30T17:02:24.714Z] + [ -f reports/seguridad/gitleaks.json ]
+[2026-11-30T17:02:24.714Z] + jq length reports/seguridad/gitleaks.json
+[2026-11-30T17:02:24.714Z] + echo - gitleaks: 0 secretos
+[2026-11-30T17:02:24.714Z] + [ -f reports/seguridad/zap.json ]
+[2026-11-30T17:02:24.714Z] + jq -r .site[0].alerts[] | "- ZAP [" + .riskdesc + "] " + .name reports/seguridad/zap.json
+[Pipeline] archiveArtifacts
+[2026-11-30T17:02:24.763Z] Archiving artifacts
+[2026-11-30T17:02:24.858Z] Recording fingerprints
+[Pipeline] publishHTML
+[2026-11-30T17:02:25.315Z] [htmlpublisher] Archiving HTML reports...
+[2026-11-30T17:02:25.320Z] [htmlpublisher] Archiving at BUILD level /var/jenkins_home/workspace/carta-digital_qa/reports/qa to Informe_20QA_20_28Jest_29
+[2026-11-30T17:02:25.320Z] [htmlpublisher] Copying recursive using current thread
+[Pipeline] publishHTML
+[2026-11-30T17:02:25.373Z] [htmlpublisher] Archiving HTML reports...
+[2026-11-30T17:02:25.374Z] [htmlpublisher] Archiving at BUILD level /var/jenkins_home/workspace/carta-digital_qa/reports/seguridad to OWASP_20ZAP
+[2026-11-30T17:02:25.374Z] [htmlpublisher] Copying recursive using current thread
+[Pipeline] echo
+[2026-11-30T17:02:25.433Z] Pipeline OK: la version paso todos los filtros y quedo desplegada en produccion.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[2026-11-30T17:02:25.592Z] 
+[Pipeline] // ansiColor
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

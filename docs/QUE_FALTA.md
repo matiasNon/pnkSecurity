@@ -1,55 +1,55 @@
-# Qué falta (actualizado el 30/11/2026, tarde-noche)
+# Qué falta (actualizado el 30/11/2026, 15:40)
 
-Documento corto para retomar sin releer la conversación. Historial detallado: `docs/TRASPASO_30NOV.md`. Estado de la entrega: `docs/INFORME_EVA4.md`, `docs/PENDIENTE_EVA4.md`.
+Documento corto para retomar sin releer la conversación. Historial: `docs/TRASPASO_30NOV.md`. Entrega: `docs/INFORME_TECNICO_EVA4.pdf` (generado desde `docs/INFORME_EVA4.md`,
+`docs/PRUEBAS_ASVS.md` y `docs/GUIA_REPRODUCIBLE.md` con `python scripts/generar-informe-pdf.py`).
 
-## Dónde estamos
+## Estado
 
-- **Jenkins oficial = el de AWS**: `https://jenkins.academiafightclub.cl` (cuentas `matias` y `savka`; claves: `bash infra/aws/jenkins-acceso.sh clave <matias|savka>`). Guía: `docs/JENKINS_AWS.md`.
-- **Jenkins local** (`pnk-jenkins`, :8081): job `carta-digital` **desactivado** (evita despliegues en paralelo). Guarda el historial de #18 (bloqueo) y #19 (corrección). Reactivar: botón *Enable* del job.
-- **Producción desplegada desde AWS Jenkins**: `produccion` #3 SUCCESS (seis filtros + aprobación humana), versión `83c6df8`, `https://carta.academiafightclub.cl/api/health` → 200, dos backends sanos.
-- **Correo funcionando**: `infra/aws/jenkins-correo.sh` se ejecutó con éxito (llegó el correo de prueba a `matias.nonque@inacapmail.cl`). Remitente: cuenta Gmail con contraseña de aplicación (guardada solo dentro de Jenkins). Destinatario en `$SECRETOS/notify_email` (no está en el repo, que es público).
-- **GitHub**: `carta-digital-node` y `qa` en `c0ae959` (avisos por correo en el `Jenkinsfile`, workflow `.github/workflows/jenkins.yml`, corrección de la prueba `estado.test.js`). `produccion` sigue en `83c6df8` (sin los avisos todavía).
-- **Estado de los builds al cerrar la sesión (30/11 ~19:00)**: `qa` #4 estaba EN CURSO (commit `c0ae959`; debe terminar en verde y mandar correo de resultado; el #3 había fallado por la prueba intermitente ya corregida). `produccion` #4 estaba **esperando aprobación con el commit viejo `83c6df8`** (el mismo que ya está en producción): **no aprobarlo; abortarlo** (botón *Abortar*). Producción real no cambia con eso.
-- **Comprobar al retomar**: `https://carta.academiafightclub.cl/api/health` → `"version":"83c6df8"` (o la nueva si se despliega otra), y el correo de `qa` #4 en la bandeja (y en spam).
+- **Jenkins oficial = AWS**: `https://jenkins.academiafightclub.cl` (cuentas `matias` y `savka`; claves: `bash infra/aws/jenkins-acceso.sh clave <usuario>`). Guía: `docs/JENKINS_AWS.md`.
+- **Jenkins local** (`pnk-jenkins`, :8081): job desactivado; conserva #18 (bloqueo) y #19 (corrección) para mostrarlos en la defensa.
+- **Producción**: `produccion` #5 SUCCESS, aprobado por `matias`; `https://carta.academiafightclub.cl/api/health` → `version: f03b3da`.
+- **Correo**: funcionando (Gmail con contraseña de aplicación → `matias.nonque@inacapmail.cl`). Desde el commit `26222db` los correos son HTML con tabla de controles y botones.
+- **GitHub Actions**: secrets `JENKINS_USER`/`JENKINS_TOKEN` creados; el workflow quedó verde en `qa` y en `produccion` #5.
+- **Informe**: sección 11 (Jenkins en AWS: identidad, credenciales, ejecuciones con enlace, correo, Actions), sección 9 (permisos de `LabRole` y mínimo privilegio propuesto)
+  y guía (sección 6 con las dos formas de Jenkins y la tabla de registros de todas las ejecuciones). PDF regenerado (20 páginas).
+- **Evidencia nueva**: `docs/evidencias/jenkins-aws/` (etapas y consola de `qa` #1/#2 y `produccion` #3/#5; revisadas, sin claves).
 
-## Pendiente, en orden
+## Pendiente
 
-1. **Verificar `qa` en verde con el correo.** `qa` #3 falló por una prueba intermitente (`tests/funcionales/estado.test.js`: el nombre aleatorio del contenedor contenía "db", igual al host de la base). Corregida en el commit `7563864`. Al subirla, `qa` #4 debe pasar y mandar el correo de resultado.
-2. **Subir `produccion`** (`git push origin HEAD:refs/heads/produccion`, con OK del usuario): dispara un build con aprobación y despliegue. Deben llegar 3 correos: *Aprobación pendiente*, *APROBADO por <usuario>* y *resultado final*. Aprobar en Jenkins (*Aprobar y desplegar*, cuenta `matias` o `savka`).
-3. **Hacer que aparezca en GitHub Actions** (`.github/workflows/jenkins.yml` ya está en el repo; faltan dos *secrets*):
-   1. En Jenkins: usuario `matias` (arriba a la derecha) → *Configure* → *API Token* → *Add new token* (nombre `github-actions`) → copiarlo (se ve una sola vez).
-   2. En PowerShell, dentro del repo:
-      ```powershell
-      gh secret set JENKINS_USER --body matias --repo matiasNon/pnkSecurity
-      gh secret set JENKINS_TOKEN --repo matiasNon/pnkSecurity     # pega el token cuando lo pida
-      ```
-   3. Probar: *Actions → Jenkins (qa / produccion) → Run workflow* (rama `qa`), o hacer un push. Debe mostrar el enlace al build y la tabla de etapas.
-   - Requiere que el 443 de Jenkins siga abierto a los rangos de Cloudflare (`bash infra/aws/jenkins-acceso.sh cloudflare`); los runners de GitHub entran por Cloudflare.
-   - El workflow espera la aprobación humana de `produccion` (hasta 20 min); si nadie aprueba, el workflow termina en rojo.
-4. **Capturas de pantalla para el PDF**: Stage View de #18/#19 (Jenkins local) y de `produccion` #3 (AWS); consola de AWS con RDS Multi-AZ y target groups; regenerar el PDF con `python scripts/generar-informe-pdf.py`.
-5. **Actualizar documentos**: `INFORME_EVA4.md` (sec. 10/11: ejecución #3 en AWS con Dependency-Check, correos y Actions) y `TRASPASO_30NOV.md` (sec. 3b: Jenkins oficial = AWS).
-6. **Pruebas opcionales**: rollback con `v1.0.0` y `--force-failover` de RDS (documentar el resultado).
-7. **Rotar claves** (pedido para después): contraseña de aplicación de Gmail que se pegó en el chat (**borrarla en Google y usar una nueva**: `bash`/PowerShell con `jenkins-correo.sh`), administradores de la aplicación en Secrets Manager, archivos temporales con claves; dar a Savka su clave de Jenkins por un canal privado.
+1. **Capturas de pantalla** (lo único que no puedo hacer yo; mejora la evidencia, no es obligatorio): guardarlas en `docs/evidencias/capturas/` con estos nombres y avisar para
+   incluirlas en el PDF:
+   - `01-stage-view-18.png` y `02-stage-view-19.png`: Jenkins local (`http://localhost:8081/job/carta-digital/job/produccion/`, el job está desactivado pero se ve).
+   - `03-stage-view-aws-produccion-5.png`: `https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/`.
+   - `04-rds-multiaz.png`: consola AWS → RDS → base `carta-digital` → *Configuración* (Multi-AZ: Sí, Acceso público: No).
+   - `05-target-groups.png`: consola AWS → EC2 → *Grupos de destino* → backend → *Destinos* (2 healthy en 1a y 1b).
+   - `06-github-actions.png`: `https://github.com/matiasNon/pnkSecurity/actions` (ejecuciones en verde).
+   - `07-correo.png`: un correo de Jenkins (aprobación pendiente o resultado).
+2. **Probar los correos HTML de `produccion`** (aviso de aprobación con botón y hora límite): se verán en el próximo push a `produccion`.
+3. **Pruebas opcionales**: rollback con `v1.0.0` (`docs/GUIA_REPRODUCIBLE.md` sec. 9) y `--force-failover` de RDS (documentar el tiempo).
+4. **Rotar claves** (dejado para después): la contraseña de aplicación de Gmail que se pegó en el chat (borrarla en Google, crear otra y volver a correr
+   `jenkins-correo.sh`), administradores de la aplicación en Secrets Manager, archivos temporales con claves; dar a Savka su clave de Jenkins por un canal privado.
+5. **Repasar la defensa en pareja**: las seis fichas ASVS (35 % de la nota) y la tabla defecto → commit → ejecución → versión.
 
-## Comando para el correo (si hay que repetirlo)
+## Comando para reconfigurar el correo
 
 ```powershell
 cd C:\Users\matia\Desktop\pnk\carta-digital-node; $env:SMTP_HOST='smtp.gmail.com'; $env:SMTP_PORT='465'; $env:SMTP_USER='<gmail que envia>'; $env:DESTINO='matias.nonque@inacapmail.cl'; & "C:\Program Files\Git\bin\bash.exe" infra/aws/jenkins-correo.sh
 ```
 
-(Usar el Git Bash, no el `bash` de PowerShell, que es WSL y no tiene el AWS CLI.)
+(Usar Git Bash, no el `bash` de PowerShell, que es WSL y no tiene el AWS CLI.)
 
-## Antes de terminar la sesión / al final de la evaluación
+## Al terminar el día / la evaluación
 
-- **Cerrar el acceso a Jenkins** si no se muestra: `bash infra/aws/jenkins-acceso.sh cerrar` (hoy está abierto a la IP de Matías y a los rangos de Cloudflare; el login es la única barrera).
-- **Laboratorio de AWS**: al apagarlo las credenciales vencen; al encenderlo, pegar de nuevo el bloque `[default]` en `~/.aws/credentials`. La instancia de Jenkins se reinicia sola.
-- **Al terminar la evaluación (costos)**: `bash infra/aws/jenkins-destruir.sh`, `bash infra/aws/destruir.sh` (aplicación; la base Multi-AZ duplica el costo) y borrar los registros DNS `carta` y `jenkins` en Cloudflare (`docs/REVERTIR_CAMBIOS_16NOV.md`).
+- **Cerrar el acceso a Jenkins** si no se está mostrando: `bash infra/aws/jenkins-acceso.sh cerrar` (para el día de la evaluación: `cloudflare` y, si hace falta, `abrir <IP>/32`).
+  Ojo: con el acceso cerrado, GitHub Actions no llega a Jenkins y el workflow queda en rojo.
+- **Laboratorio de AWS**: al apagarlo vencen las credenciales; al encenderlo, pegar el bloque `[default]` en `~/.aws/credentials`. La instancia de Jenkins se reinicia sola.
+- **Al terminar la evaluación (costos)**: `bash infra/aws/jenkins-destruir.sh`, `bash infra/aws/destruir.sh` y borrar los registros `carta` y `jenkins` en Cloudflare
+  (`docs/REVERTIR_CAMBIOS_16NOV.md`). Borrar también los secrets de GitHub y la contraseña de aplicación de Gmail.
 
-## Trampas conocidas (las que más tiempo costaron)
+## Trampas conocidas
 
-- Cloudflare devuelve **403 a clientes sin User-Agent de navegador**: usar `-A "Mozilla/5.0"` en `curl`/Python contra `jenkins.academiafightclub.cl`.
-- Dos builds a la vez en el mismo Jenkins (`qa` y `produccion`) comparten nombres de contenedor: lanzarlos uno después del otro.
-- Dependency-Check solo corre si existe `nvd_api_key` en `$SECRETOS` (ya copiada al Jenkins de AWS).
-- Dos Jenkins no deben desplegar a la vez sobre el mismo stack `carta-digital`.
+- Cloudflare devuelve 403 a clientes sin User-Agent de navegador: usar `-A "Mozilla/5.0"` contra `jenkins.academiafightclub.cl`.
+- Dos builds a la vez en el mismo Jenkins comparten nombres de contenedor: lanzarlos uno después del otro.
+- Dependency-Check solo corre si existe `nvd_api_key` en `pnk-secretos` (ya copiada al Jenkins de AWS).
 - `git push` puede colgarse esperando el login de GitHub: lanzarlo en segundo plano y completar el diálogo.
-- Los `\n` dentro de cadenas Groovy del `Jenkinsfile`: al editar con scripts, verificar con el linter (`POST /pipeline-model-converter/validate`).
+- Al editar el `Jenkinsfile` con scripts, la terminal puede convertir `\\` en `\`: escribir el script en un archivo y validar con `POST /pipeline-model-converter/validate`.

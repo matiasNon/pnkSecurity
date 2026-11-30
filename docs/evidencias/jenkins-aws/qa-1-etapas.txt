@@ -1,0 +1,20 @@
+Jenkins en AWS (https://jenkins.academiafightclub.cl) - rama qa - build #1
+Inicio: 2026-11-30 13:39 (hora de Chile)  Duracion: 8 min  Resultado: FAILURE
+Commit: bdbb121
+Enlace: https://jenkins.academiafightclub.cl/job/carta-digital/job/qa/1/
+
+  SUCCESS        Declarative: Checkout SCM
+  SUCCESS        Preparar
+  SUCCESS        Desarrollo: lint + SAST
+  SUCCESS        QA: ambiente efimero
+  SUCCESS        QA: pruebas funcionales (Jest + Supertest)
+  SUCCESS        QA: extremo a extremo (Playwright)
+  SUCCESS        Filtro de seguridad
+  SUCCESS        Secretos (Gitleaks)
+  SUCCESS        Dependencias (npm audit + OSV)
+  SUCCESS        Librerias deprecadas
+  NOT_EXECUTED   OWASP Dependency-Check
+  FAILED         Imagen (Trivy: CVE / CWE)
+  SUCCESS        DAST (OWASP ZAP baseline)
+  NOT_EXECUTED   Despliegue a produccion
+  SUCCESS        Declarative: Post Actions
