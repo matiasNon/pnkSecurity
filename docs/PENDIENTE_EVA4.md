@@ -1,6 +1,6 @@
 # Estado y pendientes de la Eva 4 (actualizado el 30/11/2026, 03:50)
 
-Requisitos: `Evaluacion_Programacion_Segura_AWS.pdf` (Desktop). Plazo: entrega lunes 30/11 o lunes 7/12; examen 14/12; del 13 al 18/12 el profesor está en defensas de tesis.
+**Traspaso completo de la sesión: [`docs/TRASPASO_30NOV.md`](TRASPASO_30NOV.md).** Requisitos: `Evaluacion_Programacion_Segura_AWS.pdf` (Desktop). Plazo: entrega lunes 30/11 o lunes 7/12; examen 14/12; del 13 al 18/12 el profesor está en defensas de tesis.
 
 ## 1. Qué se está haciendo ahora
 
