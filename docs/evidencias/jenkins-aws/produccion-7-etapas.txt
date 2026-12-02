@@ -1,0 +1,19 @@
+produccion #7  estado: SUCCESS  duracion total: 16 min
+  Declarative: Checkout SCM                     SUCCESS       0.0 min
+  Preparar                                      SUCCESS       0.2 min
+  Desarrollo: lint + SAST                       SUCCESS       0.1 min
+  QA: ambiente efimero                          SUCCESS       0.6 min
+  QA: pruebas funcionales (Jest + Supertest)    SUCCESS       0.6 min
+  QA: interfaz React (Vitest + compilacion)     SUCCESS       0.1 min
+  QA: extremo a extremo (Playwright)            SUCCESS       0.7 min
+  Filtro de seguridad                           SUCCESS       0.0 min
+  Secretos (Gitleaks)                           SUCCESS       0.6 min
+  Dependencias (npm audit + OSV)                SUCCESS       1.2 min
+  Librerias deprecadas                          SUCCESS       2.1 min
+  OWASP Dependency-Check                        SUCCESS       1.7 min
+  Imagen (Trivy: CVE / CWE)                     SUCCESS       0.3 min
+  DAST (OWASP ZAP baseline)                     SUCCESS       2.4 min
+  Aviso de aprobacion                           SUCCESS       0.0 min
+  Aprobacion del despliegue                     SUCCESS       0.3 min
+  Despliegue a produccion                       SUCCESS      10.9 min
+  Declarative: Post Actions                     SUCCESS       0.1 min

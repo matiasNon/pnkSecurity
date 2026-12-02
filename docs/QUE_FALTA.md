@@ -1,4 +1,4 @@
-# Qué falta (actualizado el 30/11/2026, 15:40)
+# Qué falta (actualizado el 2/12/2026)
 
 Documento corto para retomar sin releer la conversación. Historial: `docs/TRASPASO_30NOV.md`. Entrega: `docs/INFORME_TECNICO_EVA4.pdf` (generado desde `docs/INFORME_EVA4.md`,
 `docs/PRUEBAS_ASVS.md` y `docs/GUIA_REPRODUCIBLE.md` con `python scripts/generar-informe-pdf.py`).
@@ -7,11 +7,10 @@ Documento corto para retomar sin releer la conversación. Historial: `docs/TRASP
 
 - **Jenkins oficial = AWS**: `https://jenkins.academiafightclub.cl` (cuentas `matias` y `savka`; claves: `bash infra/aws/jenkins-acceso.sh clave <usuario>`). Guía: `docs/JENKINS_AWS.md`.
 - **Jenkins local: retirado** (30/11). Contenedor `pnk-jenkins` detenido y sin reinicio automático; su volumen `pnk-jenkins_jenkins_home` queda como respaldo del historial de #18/#19 (evidencia ya en `docs/evidencias/jenkins/` y en el PDF). Borrarlo al terminar la evaluación: `docker rm pnk-jenkins && docker volume rm pnk-jenkins_jenkins_home`.
-- **Producción**: `produccion` #5 SUCCESS, aprobado por `matias`; `https://carta.academiafightclub.cl/api/health` → `version: f03b3da`.
+- **Producción**: `produccion` #6 y #7 SUCCESS (commit `076409a`), aprobados por `matias`; `https://carta.academiafightclub.cl/api/health` → `version: 076409a`.
 - **Correo**: funcionando (Gmail con contraseña de aplicación → `matias.nonque@inacapmail.cl`). Desde el commit `26222db` los correos son HTML con tabla de controles y botones.
 - **GitHub Actions**: secrets `JENKINS_USER`/`JENKINS_TOKEN` creados; el workflow quedó verde en `qa` y en `produccion` #5.
-- **Informe**: sección 11 (Jenkins en AWS: identidad, credenciales, ejecuciones con enlace, correo, Actions), sección 9 (permisos de `LabRole` y mínimo privilegio propuesto)
-  y guía (sección 6 con las dos formas de Jenkins y la tabla de registros de todas las ejecuciones). PDF regenerado (20 páginas).
+- **Informe** (2/12): `docs/INFORME_EVA4.md` reescrito según los cinco criterios de la pauta (Git+Jenkins, análisis y bloqueo, programación segura, despliegue, trazabilidad), con #6 y #7; PDF regenerado con capturas.
 - **Evidencia nueva**: `docs/evidencias/jenkins-aws/` (etapas y consola de `qa` #1/#2 y `produccion` #3/#5; revisadas, sin claves).
 
 ## Pendiente

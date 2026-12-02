@@ -110,6 +110,8 @@ Copiar antes al portapapeles el bloque `[default]` de AWS Academy → AWS Detail
 | `qa` #2 (commit `83c6df8`) | AWS | SUCCESS: corrección | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/qa/2/), `docs/evidencias/jenkins-aws/qa-2-*.txt` |
 | `produccion` #3 (commit `83c6df8`) | AWS | SUCCESS: desplegado | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/3/), `docs/evidencias/jenkins-aws/produccion-3-*.txt` |
 | `produccion` #5 (commit `f03b3da`) | AWS | SUCCESS: desplegado | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/5/), `docs/evidencias/jenkins-aws/produccion-5-*.txt` |
+| `produccion` #6 (commit `076409a`) | AWS | SUCCESS: desplegado, aprobado por `matias` | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/6/), `docs/evidencias/jenkins-aws/produccion-6-*.txt` |
+| `produccion` #7 (commit `076409a`) | AWS | SUCCESS: desplegado, aprobado por `matias` | [enlace](https://jenkins.academiafightclub.cl/job/carta-digital/job/produccion/7/), `docs/evidencias/jenkins-aws/produccion-7-*.txt` |
 
 Los enlaces del Jenkins en AWS solo abren mientras su acceso esté abierto (`jenkins-acceso.sh`); los registros en texto quedan siempre en el repositorio.
 
