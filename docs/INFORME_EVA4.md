@@ -14,13 +14,20 @@ La carta digital (React + Node.js + PostgreSQL) se construye, prueba, analiza y 
 El despliegue lo ejecuta un script versionado en Git (`infra/aws/despliegue.sh <ambiente> <versión>`) que reemplaza las instancias de a una, sin cortar el servicio, y
 comprueba que el sitio esté activo y que corra el commit esperado. Si cualquier etapa falla, el build termina en rojo y producción conserva la versión anterior.
 
+### Repositorio y commits de la demostración
+
+- **Repositorio:** `https://github.com/matiasNon/pnkSecurity` (rama de trabajo `carta-digital-node`; ramas de la pipeline `qa` y `produccion`).
+- **Commit que debe ser bloqueado:** `1f99a29` (incluye `lodash` 4.17.15, con CVE conocidos) → Jenkins `produccion` #18, **FAILURE**, sin despliegue.
+- **Commit corregido:** `be94cf9` (sin `lodash`; nginx 1.30.8) → Jenkins `produccion` #19, **SUCCESS**, aprobado y desplegado; `/api/health` informa `version: be94cf9`.
+- Las dos ejecuciones usan las mismas reglas (sección 4.2). Después de la migración al Jenkins de AWS se repitió el ciclo completo (secciones 4.2 y 4.3).
+
 ### Cumplimiento de la pauta de evaluación
 
 | Criterio (peso) | Qué se hizo | Evidencia | Sección |
 |---|---|---|---|
 | **Git + Jenkins (15 %)** | Repositorio con ramas `carta-digital-node`, `qa` y `produccion`; `Jenkinsfile` versionado; job multibranch; cuentas `matias` y `savka`; aprobación manual; script de despliegue con ambiente y versión; avisos por correo y GitHub Actions | `Jenkinsfile`, `jenkins/casc.yaml`, `infra/aws/despliegue.sh`, `.github/workflows/jenkins.yml` | 3 |
 | **Análisis y bloqueo (25 %)** | Seis filtros con umbral justificado; bloqueo demostrado con un commit vulnerable y corrección con las mismas reglas; informes archivados | builds #18/#19 y `qa` #1/#2; `docs/evidencias/` | 4 |
-| **Programación segura (35 %)** | Seis pruebas ASVS 5.0.0 (2.2.2, 1.2.4, V8, V6/V7, 16.5.1, 16.3.1), cada una con ficha, causa, corrección y prueba automática en la pipeline; URL sin id numérico | `docs/PRUEBAS_ASVS.md`, `tests/funcionales/rubrica-asvs.test.js` | 5 |
+| **Programación segura (35 %)** | Seis pruebas ASVS 5.0.0 (2.2.2, 1.2.4, V8, V6/V7, 16.5.1, 16.3.1), cada una con su ficha completa y una prueba automática de regresión que corre en cada build; URL sin id numérico | `docs/PRUEBAS_ASVS.md`, `tests/funcionales/rubrica-asvs.test.js` | 5 |
 | **Despliegue y disponibilidad (15 %)** | Cloudflare con HTTPS; balanceador y 2 Auto Scaling Groups en 2 zonas; RDS PostgreSQL Multi-AZ privada y cifrada; reemplazo escalonado sin corte; prueba de continuidad | `infra/aws/*.yaml`, `docs/evidencias/aws/`, capturas | 6 |
 | **Trazabilidad (10 %)** | Diagrama de arquitectura; guía reproducible; tabla defecto → commit → ejecución → versión; enlaces y registros de cada ejecución | `docs/GUIA_REPRODUCIBLE.md`, `docs/PRUEBAS_ASVS.md`, `docs/evidencias/` | 7 |
 
@@ -46,9 +53,24 @@ de Jenkins en AWS: `docs/JENKINS_AWS.md`.
 **Repositorio y ramas.** `matiasNon/pnkSecurity`. `carta-digital-node` (desarrollo: lint, SAST, QA y filtros; no despliega), `qa` (igual, valida antes de producción) y `produccion`
 (todo lo anterior y, solo si todo pasa, despliegue). Una pipeline por rama (job multibranch `carta-digital`).
 
-**Pipeline** (`Jenkinsfile`, etapas en orden): Preparar → Desarrollo: lint + SAST → QA: ambiente efímero → pruebas funcionales (Jest + Supertest) → interfaz React (Vitest + compilación) →
-extremo a extremo (Playwright) → **Filtro de seguridad** (Gitleaks · npm audit + OSV · librerías deprecadas · Dependency-Check · Trivy · ZAP, en paralelo) → Aviso de aprobación →
-**Aprobación del despliegue** → **Despliegue a producción**. Las dos últimas y el aviso solo existen en `produccion`.
+**Qué contiene el repositorio:** código React (`frontend/`) y Node.js (`src/`); archivos de dependencias con **versiones exactas** (`package.json` y `package-lock.json` del backend y del frontend,
+instalados con `npm ci`, sin rangos `^` ni `~`); pruebas (`tests/`, `frontend/src/**/*.test.*`); `Jenkinsfile`; script ejecutable de despliegue (`infra/aws/despliegue.sh`); y las **migraciones de
+PostgreSQL** (`db/migrations/001_esquema.sql` a `004_datos_demo.sql`, aplicadas con `scripts/migrate.js`).
+
+**Pipeline** (`Jenkinsfile`, etapas en orden):
+
+| Etapa de la pauta | Etapa en Jenkins |
+|---|---|
+| Obtención del commit | Checkout SCM (el commit exacto del push) |
+| Instalación de dependencias | Preparar (`npm ci` del backend y del frontend) |
+| Análisis de código | Desarrollo: lint + SAST (`eslint-plugin-security`) |
+| Pruebas | QA: ambiente efímero → pruebas funcionales (Jest + Supertest) → interfaz React (Vitest) → extremo a extremo (Playwright) |
+| Análisis de dependencias y de la imagen | **Filtro de seguridad** en paralelo: Gitleaks · npm audit + OSV · librerías deprecadas · Dependency-Check · Trivy · ZAP |
+| Compilación | Compilación de la interfaz con Vite (etapa React) y de las imágenes Docker (ambiente efímero y Trivy) |
+| Despliegue | Aviso de aprobación → **Aprobación del despliegue** → **Despliegue a producción** (solo en `produccion`) |
+
+**Resultados conservados como evidencia:** informes de Jest y Playwright (JUnit y HTML), de lint, Gitleaks, npm audit, OSV, Dependency-Check, Trivy y ZAP se archivan como artefactos de cada
+build (`reports/`) y la consola completa de cada ejecución se guardó en `docs/evidencias/`.
 
 **Aprobación manual.** Etapa `input` con `submitter matias,savka`; caduca a los 20 minutos; registra quién aprobó (`Aprobado por matias - commit 076409a - build 7`).
 
@@ -62,17 +84,22 @@ extremo a extremo (Playwright) → **Filtro de seguridad** (Gitleaks · npm audi
 | 3 | falló el despliegue (no se pudo apuntar a la versión o el reemplazo no terminó sano) |
 | 4 | el servicio no está activo o corre otra versión |
 
+**Recursos de AWS que deben existir antes** (si falta alguno, sale con código 2 y no toca nada): credenciales vigentes (el rol de la instancia de Jenkins), el stack de datos
+`carta-digital-datos` (RDS, EFS y secretos), el stack `carta-digital` (balanceador, grupos de destino, 2 Auto Scaling Groups, grupos de seguridad) y sus salidas.
+
 Pasos: valida argumentos → comprueba los recursos previos → apunta el stack a la versión → reemplaza las instancias de a una (`actualizar.sh`) → verifica `GET /api/health`
 (`ambiente` y `version` = commit). Se probó primero con un `aws` y un `curl` falsos (todos los caminos, sin tocar AWS) y luego contra AWS real: lo ejecuta la pipeline en cada
 build de `produccion` (por ejemplo, #7: `servicio ACTIVO | backend informa ambiente=prod version=076409a | frontend /salud=200`). No emite ningún comando de borrado.
 
 **Avisos y visibilidad.**
+
 - **Correo** (HTML): *despliegue esperando aprobación* (botón y hora límite), *aprobado por …* y el resultado final de cada build (desplegado, bloqueado, rechazado o abortado), con la
   tabla de controles de seguridad y sus hallazgos. El destinatario se guarda dentro de Jenkins, no en el repositorio.
 - **GitHub Actions:** `.github/workflows/jenkins.yml` corre en cada push a `qa` o `produccion`, pide a Jenkins que procese el commit, espera el resultado (incluida la aprobación humana) y lo
   publica en la pestaña *Actions* con el enlace al build y la tabla de etapas. Si Jenkins bloquea, el workflow queda en rojo.
 
 **Identidad, permisos y credenciales** (Jenkins en AWS)
+
 - **AWS:** la instancia usa el perfil `LabInstanceProfile` (rol `LabRole`) por IMDSv2. Jenkins **no guarda ninguna clave de AWS**; el contenedor del AWS CLI toma las credenciales temporales del rol
   (`aws sts get-caller-identity` → `assumed-role/LabRole/i-…`). Límite: sección 9.
 - **Cuentas de Jenkins:** las claves de `matias` y `savka` las genera AWS Secrets Manager al crear el stack; no pasan por Git ni por el user-data.
@@ -157,6 +184,9 @@ los commits de la pipeline (sección 4.2).
 
 - **Interfaz React** (`frontend/src`): React 19, react-router 7, Vite 8; dependencias con **versión exacta**. nginx sirve solo los archivos compilados (CSP estricta: sin scripts ni estilos en línea).
 - **API Node.js** (`src/`): Express; valida (zod) y autoriza (sesión, rol y restaurante de la cuenta) **en el servidor**; la interfaz solo muestra.
+- **Supabase: no se usa.** Toda la persistencia (comentarios, cartas, usuarios, sesiones) está en **RDS PostgreSQL**; la aplicación se conecta con el usuario `pnk_app` por TLS, con la
+  contraseña leída de Secrets Manager. No hay servicios complementarios de Supabase.
+- **Dónde se guardan los datos de la operación demostrada:** la tabla `comentarios` de la base `pnk_carta` en RDS (las fotos subidas van a EFS).
 - **Recorrido de una operación** (comentar en una carta): `Carta.jsx` → `POST /api/restaurantes/:slug/comentarios` con cookie de sesión y token CSRF → `src/controllers/comentario.js`
   (sesión, CSRF, largo 1–1000, límite por usuario) → consulta parametrizada en `src/models` → tabla `comentarios` en **RDS PostgreSQL**.
 - **Seguridad en React:** todo dato de la API se pinta como texto; `dangerouslySetInnerHTML` está prohibido por ESLint (`react/no-danger`) y por una prueba Jest; el paquete compilado se revisa
@@ -169,16 +199,38 @@ los commits de la pipeline (sección 4.2).
 (balanceador, 2 Auto Scaling Groups, grupos de seguridad). Cada instancia se arma sola al arrancar: instala Docker, clona la versión del repositorio, lee los secretos con el rol de la
 instancia y levanta su contenedor. Por eso reemplazar una instancia es seguro.
 
-**Cloudflare:** `https://carta.academiafightclub.cl` (CNAME al balanceador, proxy activo, SSL «Full»); el balanceador además expone HTTPS (TLS 1.2/1.3) con su propio certificado y redirige HTTP a HTTPS.
+**Cloudflare**
+
+| Dato | Valor |
+|---|---|
+| Dominio de prueba | `carta.academiafightclub.cl` (zona `academiafightclub.cl`) |
+| Registro DNS | `CNAME carta` → `carta-digital-alb-182859025.us-east-1.elb.amazonaws.com` (el número cambia al recrear el stack; está en `infra/aws/salida.env`) |
+| Servicio de AWS al que apunta | Application Load Balancer `carta-digital-alb` (listener HTTPS 443; HTTP 80 redirige con 301) |
+| Proxy de Cloudflare | **Sí** (nube naranja); el visitante recibe el certificado válido de Cloudflare |
+| Cifrado hacia el origen | Modo SSL/TLS **«Full»**: Cloudflare se conecta al balanceador por HTTPS (TLS 1.2/1.3, política `ELBSecurityPolicy-TLS13-1-2-2021-06`); el tráfico va cifrado |
+| Validación del certificado del origen | El certificado del balanceador es **autofirmado** (importado a ACM), por lo que Cloudflare en modo «Full» **cifra pero no valida** su cadena; «Full (strict)» daría error 526. Es una limitación conocida (sección 9); con un dominio propio se emitiría un certificado de ACM y se usaría «Full (strict)» |
+| Verificación | `curl -I https://carta.academiafightclub.cl/api/health` → `200`, con `server: cloudflare` y `strict-transport-security`; HTTP redirige a HTTPS (*Always Use HTTPS*) |
 
 **Alta disponibilidad**
+
 - 2 instancias de frontend y 2 de backend en us-east-1a y us-east-1b; el balanceador solo envía tráfico a destinos sanos (`/salud` y `/api/health`).
 - **Reemplazo escalonado** (`actualizar.sh`): espera 2 instancias sanas, termina **una**, el Auto Scaling lanza su reemplazo, espera que esté sana y recién entonces sigue con la otra. Si no
   queda sana a tiempo, el build falla. Ese mismo mecanismo repone una instancia que se caiga sola.
-- **Prueba de continuidad** (`docs/evidencias/aws/continuidad.md`): se retiró un destino del balanceador durante 42 s con una sonda activa; **54 solicitudes, 0 errores, 0 s de interrupción**.
+- **Prueba de continuidad** (`docs/evidencias/aws/continuidad.md` y CSV con cada solicitud): una sonda pidió `https://carta.academiafightclub.cl/api/health` cada segundo, por Cloudflare, a una
+  ruta **dinámica y sin caché** (`Cache-Control: no-store`) que atiende Node.js. Se retiró un destino del backend del balanceador durante 42 s y se restituyó al terminar.
+
+  | Fase | Solicitudes | Errores | Latencia media |
+  |---|---|---|---|
+  | antes (2 destinos) | 13 | 0 | 0,28 s |
+  | durante (1 destino) | 27 | 0 | 0,28 s |
+  | después (2 destinos) | 14 | 0 | 0,28 s |
+
+  **54 solicitudes, 0 errores, 0 s de interrupción**; la versión observada fue la misma en todas.
+
 - **Base de datos:** RDS PostgreSQL 17.9 en un stack aparte (borrar y redesplegar la aplicación no la toca; demostrado el 16/11). **Multi-AZ activo** (primaria us-east-1a, réplica síncrona
   us-east-1b, conmutación automática), **privada** (`PubliclyAccessible: false`), **cifrada**, respaldos de **7 días** e instantánea final si el stack se borra. Su Security Group solo permite
   el puerto 5432 desde el Security Group del backend (sin rangos de IP). Evidencia: `docs/evidencias/aws/rds-multiaz.md` y capturas 7 a 10 del PDF.
+
 - **Versión desplegada visible:** `GET /api/health` → `ambiente` y `version` (commit).
 
 ## 7. Trazabilidad (10 %)
@@ -209,6 +261,7 @@ Trazabilidad del ciclo de la evaluación: un defecto (dependencia vulnerable) en
 | Despliegue en producción | `https://carta.academiafightclub.cl/api/health` → `{"estado":"ok","servicio":"backend","ambiente":"prod","version":"076409a"}` |
 
 **Hallazgos de la validación**
+
 - La primera corrida e2e en un clon limpio falló: una prueba seguía esperando `/restaurantes/1/carrito`. Se corrigió a `/restaurantes/africa-restobar/carrito`. Es justo el tipo de regresión que la
   pipeline debe frenar.
 - `qa` #3 falló por una prueba inestable de `/api/estado` (el nombre aleatorio del contenedor podía contener «db»); se corrigió la prueba en el commit `7563864` y los builds siguientes pasan.
@@ -219,6 +272,7 @@ Trazabilidad del ciclo de la evaluación: un defecto (dependencia vulnerable) en
 - **Permisos de Jenkins en AWS:** usa `LabRole`, el único rol que permite AWS Academy, y es más amplio de lo necesario (no se pueden crear roles IAM en el laboratorio). `despliegue.sh` solo llama a
   `sts:GetCallerIdentity`, `cloudformation:DescribeStacks` y `cloudformation:UpdateStack` sobre el stack `carta-digital`. En una cuenta real se usaría un rol propio con esas tres acciones más
   `iam:PassRole` hacia un **rol de servicio de CloudFormation**, de modo que Jenkins no tendría permisos directos sobre EC2 ni sobre la base.
+- **Certificado del origen:** el balanceador usa un certificado autofirmado importado a ACM; Cloudflare («Full») cifra el tramo hasta AWS pero no valida ese certificado. Con un dominio propio y un certificado de ACM se activaría «Full (strict)».
 - Jenkins corre como root con `docker.sock` montado (aceptable en laboratorio; en un entorno real, agentes aislados).
 - Jenkins queda alcanzable por internet a través de Cloudflare mientras el acceso esté abierto; su login es la barrera. Se cierra con `infra/aws/jenkins-acceso.sh cerrar` (con el acceso cerrado,
   GitHub Actions no llega a Jenkins y queda en rojo).

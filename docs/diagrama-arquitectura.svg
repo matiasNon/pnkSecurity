@@ -17,13 +17,13 @@
   <rect class="caja" x="250" y="50" width="230" height="80" style="fill:#fff7ed;stroke:#ea580c"/>
   <text x="365" y="74" text-anchor="middle" class="t h">Cloudflare (proxy, nube naranja)</text>
   <text x="365" y="92" text-anchor="middle" class="s">DNS: CNAME carta → DNS del ALB</text>
-  <text x="365" y="108" text-anchor="middle" class="s">HTTPS al visitante · modo SSL «Full»</text>
+  <text x="365" y="108" text-anchor="middle" class="s">HTTPS al visitante · SSL «Full» (cifra, no valida el cert. del origen)</text>
   <path class="l" d="M180,90 L250,90"/><text x="215" y="82" text-anchor="middle" class="s">HTTPS</text>
 
   <!-- ALB -->
   <rect class="caja" x="545" y="50" width="280" height="80" style="fill:#eff6ff;stroke:#2563eb"/>
   <text x="685" y="74" text-anchor="middle" class="t h">Application Load Balancer</text>
-  <text x="685" y="92" text-anchor="middle" class="s">HTTPS :443 (cert. ACM) · HTTP → 301</text>
+  <text x="685" y="92" text-anchor="middle" class="s">HTTPS :443 (autofirmado) · HTTP → 301</text>
   <text x="685" y="108" text-anchor="middle" class="s">/api/*, /uploads/* → backend · resto → frontend</text>
   <text x="685" y="122" text-anchor="middle" class="s">health: /salud (front) · /api/health (back)</text>
   <path class="l" d="M480,90 L560,90"/><text x="520" y="82" text-anchor="middle" class="s">HTTPS</text>
