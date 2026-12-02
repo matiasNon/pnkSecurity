@@ -230,6 +230,7 @@ instancia y levanta su contenedor. Por eso reemplazar una instancia es seguro.
 - **Base de datos:** RDS PostgreSQL 17.9 en un stack aparte (borrar y redesplegar la aplicación no la toca; demostrado el 16/11). **Multi-AZ activo** (primaria us-east-1a, réplica síncrona
   us-east-1b, conmutación automática), **privada** (`PubliclyAccessible: false`), **cifrada**, respaldos de **7 días** e instantánea final si el stack se borra. Su Security Group solo permite
   el puerto 5432 desde el Security Group del backend (sin rangos de IP). Evidencia: `docs/evidencias/aws/rds-multiaz.md` y capturas 7 a 10 del PDF.
+  **Lectura y escritura con datos ficticios** (`docs/evidencias/aws/rds-lectura-escritura.md`, 02/12/2026): por el dominio publicado, la carta de «Afríca Restobar» se lee de RDS; la cuenta de cliente de prueba publicó un comentario y la carta pasó de **0 a 1 comentario** en una lectura posterior, es decir, quedó persistido en la base. `GET /api/estado` confirma la conexión por TLS con un usuario de mínimo privilegio.
 
 - **Versión desplegada visible:** `GET /api/health` → `ambiente` y `version` (commit).
 

@@ -16,6 +16,7 @@ Documento corto para retomar sin releer la conversación. Historial: `docs/TRASP
 ## Pendiente
 
 1. ~~Capturas de pantalla~~ **hecho**: 9 capturas en `docs/evidencias/capturas/` (Stage View #18/#19 local, `produccion` #5 y `qa` en AWS, GitHub Actions, RDS Multi-AZ / sin acceso público / regla solo desde el backend, grupo de destino con 2 destinos sanos en 2 zonas), incluidas en el PDF (sección *Evidencias: capturas de pantalla*, `docs/EVIDENCIAS_CAPTURAS.md`). Falta solo, si se quiere, una captura de un correo de Jenkins.
+1b. ~~Lectura y escritura en RDS con datos ficticios~~ **hecho** (02/12): `docs/evidencias/aws/rds-lectura-escritura.md`; en el informe, sección 6.
 2. **Probar los correos HTML de `produccion`** (aviso de aprobación con botón y hora límite): se verán en el próximo push a `produccion`.
 3. **Pruebas opcionales**: rollback con `v1.0.0` (`docs/GUIA_REPRODUCIBLE.md` sec. 9) y `--force-failover` de RDS (documentar el tiempo).
 4. **Rotar claves** (dejado para después): la contraseña de aplicación de Gmail que se pegó en el chat (borrarla en Google, crear otra y volver a correr
