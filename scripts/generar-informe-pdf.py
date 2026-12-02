@@ -26,8 +26,8 @@ NAVEGADORES = [
 ]
 PARTES = [
     ("INFORME_EVA4.md", None),
-    ("PRUEBAS_ASVS.md", "Registro de pruebas de seguridad"),
-    ("GUIA_REPRODUCIBLE.md", "Guía de despliegue reproducible"),
+    ("PRUEBAS_ASVS.md", None),
+    ("GUIA_REPRODUCIBLE.md", None),
     ("EVIDENCIAS_CAPTURAS.md", "Evidencias: capturas de pantalla"),
 ]
 CSS = """
@@ -36,7 +36,8 @@ body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; color: #0f
 h1 { font-size: 20pt; border-bottom: 3px solid #2563eb; padding-bottom: 4px; page-break-before: always; }
 h1:first-of-type, .portada h1 { page-break-before: avoid; }
 h2 { font-size: 14pt; color: #1e3a8a; margin-top: 18px; } h3 { font-size: 11.5pt; }
-table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9pt; page-break-inside: auto; }
+h1, h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9pt; page-break-inside: avoid; break-inside: avoid; }
 th, td { border: 1px solid #cbd5e1; padding: 4px 6px; vertical-align: top; } th { background: #e2e8f0; }
 tr { page-break-inside: avoid; }
 code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f5f9; padding: 0 2px; }

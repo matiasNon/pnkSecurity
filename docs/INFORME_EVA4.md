@@ -33,17 +33,18 @@ comprueba que el sitio esté activo y que corra el commit esperado. Si cualquier
 
 ## 2. Arquitectura
 
-```
-GitHub (ramas carta-digital-node, qa, produccion)
-   │  push                                  └──► GitHub Actions: sigue el build de Jenkins y muestra el resultado
-   ▼
-Jenkins en AWS (EC2, Docker) ── Jenkinsfile ──►  Lint+SAST → QA → 6 filtros de seguridad → Aviso → Aprobación → Despliegue
-   │ correo (resultado, aprobación)                                                              │ despliegue.sh produccion <commit>
-   ▼                                                                                             ▼
-matias.nonque@inacapmail.cl                Cloudflare (HTTPS) → ALB → 2 ASG (frontend nginx / backend Node) en 2 zonas
-                                                                          │
-                                                RDS PostgreSQL 17 Multi-AZ (stack de datos aparte) + EFS + Secrets Manager
-```
+Recorrido de un **cambio** (de izquierda a derecha en la parte inferior del diagrama de la portada):
+
+1. `git push` a la rama `qa` o `produccion` de GitHub.
+2. **Jenkins** (EC2 en AWS) toma el commit y recorre la pipeline: lint y SAST → QA → seis filtros de seguridad → aviso por correo → **aprobación** de `matias` o `savka`.
+3. Jenkins ejecuta `infra/aws/despliegue.sh produccion <commit>`, que actualiza **CloudFormation y Auto Scaling** (reemplazo escalonado) y verifica `/api/health`.
+4. **GitHub Actions** sigue el build de Jenkins y muestra el resultado; Jenkins envía el resultado por correo.
+
+Recorrido de una **solicitud** del usuario:
+
+1. Navegador → **Cloudflare** (HTTPS, proxy) → **Application Load Balancer** (HTTPS 443; `/api/*` y `/uploads/*` al backend, el resto al frontend).
+2. El balanceador reparte entre las instancias sanas de **dos zonas de disponibilidad**: frontend (nginx con la interfaz React) y backend (Node.js + Express).
+3. El backend consulta **RDS PostgreSQL 17 Multi-AZ** (privada; puerto 5432 solo desde el grupo de seguridad del backend), lee los secretos de **Secrets Manager** y guarda las fotos en **EFS**.
 
 Diagrama completo: `docs/diagrama-arquitectura.svg` (portada del PDF). Detalle de cada pieza y de los comandos: `docs/GUIA_REPRODUCIBLE.md`; de la pipeline: `docs/JENKINS.md`;
 de Jenkins en AWS: `docs/JENKINS_AWS.md`.
@@ -98,7 +99,7 @@ build de `produccion` (por ejemplo, #7: `servicio ACTIVO | backend informa ambie
 - **GitHub Actions:** `.github/workflows/jenkins.yml` corre en cada push a `qa` o `produccion`, pide a Jenkins que procese el commit, espera el resultado (incluida la aprobación humana) y lo
   publica en la pestaña *Actions* con el enlace al build y la tabla de etapas. Si Jenkins bloquea, el workflow queda en rojo.
 
-**Identidad, permisos y credenciales** (Jenkins en AWS)
+### Identidad, permisos y credenciales (Jenkins en AWS)
 
 - **AWS:** la instancia usa el perfil `LabInstanceProfile` (rol `LabRole`) por IMDSv2. Jenkins **no guarda ninguna clave de AWS**; el contenedor del AWS CLI toma las credenciales temporales del rol
   (`aws sts get-caller-identity` → `assumed-role/LabRole/i-…`). Límite: sección 9.
@@ -199,7 +200,7 @@ los commits de la pipeline (sección 4.2).
 (balanceador, 2 Auto Scaling Groups, grupos de seguridad). Cada instancia se arma sola al arrancar: instala Docker, clona la versión del repositorio, lee los secretos con el rol de la
 instancia y levanta su contenedor. Por eso reemplazar una instancia es seguro.
 
-**Cloudflare**
+### Cloudflare
 
 | Dato | Valor |
 |---|---|
@@ -211,7 +212,7 @@ instancia y levanta su contenedor. Por eso reemplazar una instancia es seguro.
 | Validación del certificado del origen | El certificado del balanceador es **autofirmado** (importado a ACM), por lo que Cloudflare en modo «Full» **cifra pero no valida** su cadena; «Full (strict)» daría error 526. Es una limitación conocida (sección 9); con un dominio propio se emitiría un certificado de ACM y se usaría «Full (strict)» |
 | Verificación | `curl -I https://carta.academiafightclub.cl/api/health` → `200`, con `server: cloudflare` y `strict-transport-security`; HTTP redirige a HTTPS (*Always Use HTTPS*) |
 
-**Alta disponibilidad**
+### Alta disponibilidad
 
 - 2 instancias de frontend y 2 de backend en us-east-1a y us-east-1b; el balanceador solo envía tráfico a destinos sanos (`/salud` y `/api/health`).
 - **Reemplazo escalonado** (`actualizar.sh`): espera 2 instancias sanas, termina **una**, el Auto Scaling lanza su reemplazo, espera que esté sana y recién entonces sigue con la otra. Si no
@@ -261,7 +262,7 @@ Trazabilidad del ciclo de la evaluación: un defecto (dependencia vulnerable) en
 | `despliegue.sh` | simulado (todos los códigos de salida) y ejecutado contra AWS real en cada build de `produccion` |
 | Despliegue en producción | `https://carta.academiafightclub.cl/api/health` → `{"estado":"ok","servicio":"backend","ambiente":"prod","version":"076409a"}` |
 
-**Hallazgos de la validación**
+### Hallazgos de la validación
 
 - La primera corrida e2e en un clon limpio falló: una prueba seguía esperando `/restaurantes/1/carrito`. Se corrigió a `/restaurantes/africa-restobar/carrito`. Es justo el tipo de regresión que la
   pipeline debe frenar.
@@ -279,6 +280,5 @@ Trazabilidad del ciclo de la evaluación: un defecto (dependencia vulnerable) en
   GitHub Actions no llega a Jenkins y queda en rojo).
 - **No se probó** la conmutación por error de RDS (`--force-failover`) ni la vuelta a una versión anterior en este ambiente (la guía documenta el procedimiento); la pauta los marca como opcionales.
 - Las ejecuciones #18 y #19 se hicieron en un Jenkins local, ya retirado; su evidencia queda como texto y capturas. Desde el 30/11 todo corre en el Jenkins de AWS, con enlaces abiertos.
-- **Pendiente de seguridad:** rotar las credenciales que quedaron expuestas durante el desarrollo (claves de los administradores de la aplicación, contraseña de aplicación del correo,
-  credenciales temporales de AWS) y entregar a Savka la clave de su cuenta de Jenkins por un canal privado.
+- **Cierre de la evaluación (credenciales):** las cuentas de demostración de la aplicación, las claves de Jenkins, la contraseña de aplicación del correo y los secrets de GitHub se rotan o se eliminan al terminar; la clave de la cuenta `savka` de Jenkins se entrega por un canal privado.
 - Al terminar la evaluación hay que destruir la aplicación, la base y Jenkins (`destruir.sh`, `jenkins-destruir.sh`) para no consumir crédito, y quitar los registros `carta` y `jenkins` de Cloudflare.

@@ -114,7 +114,7 @@ un control; en la segunda el commit corregido pasa, un integrante lo aprueba, se
 | Ejecución | Commit | Control que decide | Resultado | Versión publicada |
 |---|---|---|---|---|
 | 1 (bloqueo) | `1f99a29` (incluye `lodash` 4.17.15, agregado en `37bf509`) | ASVS V15 (componentes de terceros): npm audit + OSV con CVSS ≥ 7, OWASP Dependency-Check y Trivy (CVE de lodash en el backend y de nginx 1.30.6 en el frontend) | Jenkins `produccion` **#18: FAILURE**. «Aprobación» y «Despliegue» no se ejecutaron | La anterior siguió activa (no se cambió ninguna instancia) |
-| 2 (corrección) | `be94cf9` (quita lodash y actualiza nginx a 1.30.8) | Los mismos controles | Jenkins `produccion` **#19: SUCCESS**, aprobado por `admin`, despliegue escalonado sin corte | `https://carta.academiafightclub.cl/api/health` → `version: "be94cf9"` (5 de 5 solicitudes) |
+| 2 (corrección) | `be94cf9` (quita lodash y actualiza nginx a 1.30.8) | Los mismos controles | Jenkins `produccion` **#19: SUCCESS**, aprobado por la cuenta `admin` (hoy `matias`), despliegue escalonado sin corte | `https://carta.academiafightclub.cl/api/health` → `version: "be94cf9"` (5 de 5 solicitudes) |
 
 Evidencias: [`produccion-18-bloqueo.md`](evidencias/jenkins/produccion-18-bloqueo.md) y [`produccion-19-correccion.md`](evidencias/jenkins/produccion-19-correccion.md)
 (etapas y extracto de la consola), [`rds-multiaz.md`](evidencias/aws/rds-multiaz.md) y [`continuidad.md`](evidencias/aws/continuidad.md).
